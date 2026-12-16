@@ -1,3 +1,4 @@
+import {tiltDelta} from './tiltDelta'
 ﻿import {useEffect, useRef, useState} from 'react'
 import type {GameProps} from './party'
 import type {MotionView} from './motion'
@@ -58,7 +59,7 @@ function Controls({act,game}:Pick<GameProps,'act'|'game'>){
         origin.current = tilt
         setMessage('Kalibriert · nach links oder rechts neigen')
       }
-      axis.current = Math.max(-1,Math.min(1,(((tilt-origin.current+540)%360)-180)*gain/2500))
+      axis.current = Math.max(-1,Math.min(1,tiltDelta(tilt,origin.current)*gain/2500))
     }
     function reset(){ origin.current = null; axis.current = null }
     const timer = setInterval(()=>{

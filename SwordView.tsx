@@ -21,12 +21,13 @@ function RuneControls({turn,locked,act}:Pick<SwordState,'turn'|'locked'>&Pick<Ga
   useEffect(()=>{
     if(!active)return
     let read=runeTilt(),submitted=0,ready=false,previousAngle:number|undefined
-    const timeout=window.setTimeout(()=>{if(!ready)setMode('failed')},5500)
+    const fail=()=>{if(!ready)setMode('failed')}
+    let timeout=window.setTimeout(fail,5500)
     function motion(e:DeviceMotionEvent){
       const g=e.accelerationIncludingGravity
       if(!g||g.x===null||g.y===null)return
       const angle=(window.screen.orientation?.angle??window.orientation??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle)
-      if(previousAngle!==undefined&&angle!==previousAngle){read=runeTilt();ready=false;setMode('calibrate')}
+      if(previousAngle!==undefined&&angle!==previousAngle){read=runeTilt();ready=false;setMode('calibrate');clearTimeout(timeout);timeout=window.setTimeout(fail,5500)}
       previousAngle=angle
       const {turn,locked,act}=current.current
       const result=read(g.x*cos-g.y*sin,g.x*sin+g.y*cos,performance.now(),!locked&&!document.hidden&&turn!==submitted)

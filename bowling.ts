@@ -1,3 +1,4 @@
+import {tiltDelta} from './tiltDelta'
 import type {GameContext,GameEngine} from './party'
 
 const rack=[20,40,60,80,30,50,70,40,60,50]
@@ -20,7 +21,7 @@ function score(frames:number[][]){
 }
 
 export function tiltAim(tilt:number,origin:number){
-  return Math.max(0,Math.min(100,Math.round(50+(((tilt-origin+540)%360)-180)*3)))
+  return Math.max(0,Math.min(100,Math.round(50+tiltDelta(tilt,origin)*3)))
 }
 
 export function afterRoll(pins:number[],aim:number){
