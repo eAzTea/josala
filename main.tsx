@@ -2,7 +2,9 @@ import {useEffect,useState,useRef} from 'react'
 import {feedback} from './feedback'
 import {createPortal} from 'react-dom'
 import {createRoot} from 'react-dom/client'
-import {io,type Socket} from 'socket.io-client'
+// Cloudflare-compatible Socket.IO protocol shim.
+// @ts-ignore The shim is plain JavaScript with runtime-provided API.
+import {io} from './socket-shim.js'
 import {QRCodeSVG} from 'qrcode.react'
 import City from './City'
 import {colors,type State,type Ticket,type Command,type ClientEvents,type ServerEvents} from './shared'
@@ -49,10 +51,25 @@ const rules:Record<GameId,string>={
   duel:'Alle jagen dasselbe Licht. Im Zielfeld punktet der nächste Geist; bei Gleichstand punkten beide.',balance:'Balanciere mit Neigung oder Finger. Behalte die Kontrolle!',build:'Wählt geheim eine Karte, baut gemeinsam Fallen und Planken und lauft dann um die Wette. Freie Plätze werden mit Bots besetzt.'
 }
 
-const socket:Socket<ServerEvents,ClientEvents>=io({autoConnect:false})
 const invite=new URLSearchParams(location.hash.slice(1))
-const room=invite.get('room')??''
+const savedTicket=(()=>{try{return JSON.parse(sessionStorage.getItem('ticket')||'null') as Ticket|null}catch{return null}})()
+const room=invite.get('room')??savedTicket?.code??''
+const socket:any=io(room?`/ws/${encodeURIComponent(room)}`:'', {autoConnect:false})
+let skipAutoResume=false
 const send=(command:Command)=>{if(socket.connected) socket.emit('command',command)}
+const connectAndSend=(code:string,command:Command)=>{
+  const target=`/ws/${encodeURIComponent(code)}`
+  if(socket.url===target){
+    if(socket.connected) send(command)
+    else socket.once('connect',()=>socket.emit('command',command))
+    return
+  }
+  if(socket._ws) socket.disconnect()
+  skipAutoResume=true
+  socket.url=target
+  socket.once('connect',()=>socket.emit('command',command))
+  socket.connect()
+}
 function reset(){sessionStorage.removeItem('ticket'); location.replace(location.pathname); location.reload()}
 
 function PlayerEdge({color,intro=false}:{color:number,intro?:boolean}){
@@ -67,7 +84,7 @@ function Join(){
   const [name,setName]=useState('')
   return <form className="panel gc-join" onSubmit={e=>{
     e.preventDefault()
-    send({type:'join',code:code.replace(/\s/g,'').toUpperCase(),name:name.trim(),face:0,color,ink})
+    connectAndSend(code.replace(/\s/g,'').toUpperCase(),{type:'join',code:code.replace(/\s/g,'').toUpperCase(),name:name.trim(),face:0,color,ink})
   }}>
     <PlayerEdge color={color} intro/>
     {step===1?<>
@@ -127,6 +144,21 @@ function App(){
   const [error,warn]=useState('')
   const games=useRef<HTMLElement>(null)
   const [joining,join]=useState(!!room)
+  const [creating,setCreating]=useState(false)
+  const startParty=async()=>{
+    if(creating)return
+    setCreating(true);warn('')
+    try{
+      const response=await fetch('/api/rooms',{method:'POST'})
+      const payload=await response.json()
+      if(!response.ok||typeof payload.code!=='string') throw new Error(payload.error||'Raum konnte nicht erstellt werden.')
+      location.hash=`room=${payload.code}&create=1`
+      location.reload()
+    }catch(cause){
+      warn(cause instanceof Error?cause.message:'Raum konnte nicht erstellt werden.')
+      setCreating(false)
+    }
+  }
   useEffect(()=>{
     if(state?.phase==='lobby'&&games.current) games.current.focus()
     else window.scrollTo(0,0)
@@ -138,13 +170,19 @@ function App(){
     function stopPulse(){role='';window.clearInterval(pulse);document.removeEventListener('visibilitychange',present)}
     socket.on('connect',()=>{
       connect(true);warn('')
+      if(invite.get('create')==='1'){
+        send({type:'create'})
+        return
+      }
+      if(skipAutoResume){skipAutoResume=false;return}
       const saved=sessionStorage.getItem('ticket')
       if(saved&&!location.hash){
-        const t:Ticket=JSON.parse(saved)
+        let t:Ticket
+        try{t=JSON.parse(saved)}catch{sessionStorage.removeItem('ticket');return}
         send({type:'resume',code:t.code,token:t.token})
       }
     })
-    socket.on('ticket',t=>{
+    socket.on('ticket',(t:any)=>{
       sessionStorage.setItem('ticket',JSON.stringify(t)); identify(t.id)
       stopPulse();role=t.id
       if(role==='host'){
@@ -153,17 +191,19 @@ function App(){
       }
       history.replaceState(null,'',location.pathname)
     })
-    socket.on('state',s=>{set(s);warn('')})
+    socket.on('state',(s:any)=>{set(s);warn('')})
     socket.on('problem',warn)
+    socket.on('connect_error',(e:any)=>{connect(false);warn(typeof e==='string'?e:e?.message||'Verbindung zum Spielserver fehlgeschlagen.')})
+    socket.on('reconnect_failed',()=>{connect(false);warn('Spielserver nicht erreichbar. Bitte Verbindung prüfen und neu laden.')})
     socket.on('roomClosed',reset)
     socket.on('disconnect',()=>{stopPulse();connect(false)})
-    socket.connect()
+    if(room) socket.connect()
   },[])
   function screen(){
     if(!state && !joining) return <header>
       <h1 translate="no">Game<span>City</span><i aria-hidden><Ghost player={{id:'star',name:'',face:0,color:1,ready:true,online:true}} size={100}/></i></h1>
       <p>Ein Bildschirm. Eure Handys. Los geht’s!</p>
-      <button onClick={()=>send({type:'create'})}><span aria-hidden="true">▶</span> Party starten</button>
+      <button disabled={creating} onClick={startParty}><span aria-hidden="true">▶</span> {creating?'Raum wird erstellt…':'Party starten'}</button>
       <button className="alt" onClick={()=>join(true)}>Mit Code beitreten</button>
     </header>
     if(!state) return <Join/>
@@ -229,7 +269,7 @@ function App(){
       {me&&!host&&lobby&&me.ready&&<p>Warte auf den Host…</p>}
     </section>
   }
-  return <><City/><main inert={!online}>{screen()}</main>
+  return <><City/><main inert={!!room && !online}>{screen()}</main>
     {id==='host'&&state&&<button className="gc-game-exit" disabled={!online} onClick={()=>state.phase==='lobby'?games.current?.focus():send({type:'lobby',round:state.round})}>{state.phase==='lobby'?'Zur Spieleliste':'Spiel beenden'}</button>}
     <button ref={gear} className="gc-gear" aria-label="Einstellungen" aria-expanded={settings} aria-controls="gc-settings" onClick={()=>keep(v=>!v)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
@@ -249,6 +289,6 @@ function App(){
           : <p className="gc-note">Dieses Gerät unterstützt keine Vibration.</p>)}
       </div>
     </div>}
-    {(!online||error)&&<aside role="alert">{error||'Verbindung wird hergestellt…'} <button onClick={reset}>Zur Startseite</button></aside>}</>
+    {(error||((room||joining)&&!online))&&<aside role="alert">{error||'Verbindung wird hergestellt…'} <button onClick={reset}>Zur Startseite</button></aside>}</>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
