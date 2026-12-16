@@ -1,0 +1,90 @@
+.gc-city {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #191442;
+}
+
+.gc-city > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.gc-neon {
+  font: italic 900 32px 'Trebuchet MS', sans-serif;
+  fill: #fff3da;
+  text-shadow: 0 0 4px var(--tube), 0 0 10px var(--tube);
+}
+.gc-sign { --tube:#ff1673; transform-origin:14px 7px }
+.arcade { --tube:#00eaff }
+.gc-tubes { filter:drop-shadow(0 0 3px var(--tube)) drop-shadow(0 0 10px var(--tube)) }
+#root:has(.action) .gc-train, html.still .gc-train, html.still .gc-train img, html.still .gc-train i { animation-play-state:paused }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #root:has(header) main, #root:has(header) header { pointer-events:none }
+  #root header button, #root:has(header) .gc-sign { pointer-events:auto }
+  #root:has(header) .gc-sign:hover { animation:gc-slip 1.1s ease-in-out }
+  #root:has(header) .gc-sign:hover .gc-tubes { animation:gc-short 1.1s steps(1) }
+  main header h1 { pointer-events:auto; transition:transform .35s }
+  main header h1:hover { transform:rotate(-3deg) scale(1.05) }
+  main header h1:hover span { color:#fff; text-shadow:0 0 8px #ff608e,0 0 32px #ff1673 }
+}
+@keyframes gc-slip {
+  20% {transform:rotate(12deg)} 42% {transform:rotate(5deg)} 60% {transform:rotate(9deg)} 85% {transform:rotate(-2deg)}
+}
+@keyframes gc-short { 10%,44% {opacity:.16} 26%,65% {opacity:1} }
+/* Flood Pills: expanding circle beneath each action, adapted for native buttons. */
+main header button { position:relative; isolation:isolate; overflow:hidden }
+main header button::before {
+  content:''; position:absolute; z-index:-1; bottom:0; left:50%; width:120%; aspect-ratio:1;
+  background:#80ffe0; border-radius:50%; transform:translate(-50%,50%) scale(0); transition:transform .45s cubic-bezier(.2,.7,.25,1);
+}
+main header button:is(:hover,:focus-visible) { color:#191442 }
+main header button:is(:hover,:focus-visible)::before { transform:translate(-50%,50%) scale(1) }
+
+.gc-train {
+  position: absolute;
+  bottom: 12.8%;
+  left: 0;
+  width: min(91vw, 58vh, 640px);
+  transform: translateX(4vw);
+}
+.gc-train img { display:block; width:100%; height:auto; filter:drop-shadow(0 3px 3px #100f2ab3) }
+.gc-train::before {
+  content:''; position:absolute; inset:33% -36% 10% 95%;
+  background:linear-gradient(90deg,#fffbbabb,transparent);
+  clip-path:polygon(0 42%,100% 0,100% 100%,0 54%);
+}
+.gc-train i {
+  position:absolute; top:54%; left:2%; opacity:0;
+  font:normal clamp(13px,2vh,23px)/1 serif; color:#fff9b0; text-shadow:0 0 8px #ff8871;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gc-train { animation:gc-commute 20s linear infinite }
+  .gc-train img { animation:gc-bob .56s ease-in-out infinite alternate }
+  .gc-train i { animation:gc-spark 1.8s ease-out infinite }
+  .gc-train i:nth-of-type(2) { animation-delay:-.6s; top:72%; color:#91fff3 }
+  .gc-train i:nth-of-type(3) { animation-delay:-1.2s; top:40% }
+  #gc-spire circle:first-of-type { animation:gc-beacon 2s ease-in-out infinite alternate }
+}
+@keyframes gc-commute {
+  0%, 12%, 100% { transform:translateX(4vw) }
+  68% { transform:translateX(101vw) }
+  68.01% { transform:translateX(-140%) }
+}
+@keyframes gc-bob { to { transform:translateY(-1px) } }
+@keyframes gc-spark {
+  15% { opacity:1 }
+  to { opacity:0; transform:translate(-9vh,-4vh) rotate(130deg) scale(.3) }
+}
+@keyframes gc-beacon { to { opacity:.9; filter:drop-shadow(0 0 9px #ff729d) } }
+
+/* Keep the neon district in frame rather than stretching towers on tall screens. */
+@media (max-aspect-ratio: 5/4) {
+  .gc-city > svg {
+    width: 125vh;
+  }
+}

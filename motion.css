@@ -1,0 +1,45 @@
+﻿.mo-game{display:grid;gap:10px;text-align:center;min-width:0;grid-template-columns:100%;font-variant-numeric:tabular-nums;line-height:1.35}
+.mo-clock{font-weight:850;font-size:clamp(1.25rem,3vw,2rem);color:#98ffdc}
+.mo-clock strong{display:inline-block;color:#ffe682;animation:mo-beat .24s ease-out}
+.mo-wind{display:block;color:#ffdd85}
+.mo-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:7px}
+.mo-lanes.mo-pair{grid-template-columns:100%}
+.mo-lane,.mo-controls{background:linear-gradient(115deg,#231d51,#140f35);border:1px solid #ada4ff42;border-radius:17px;padding:8px 14px;min-width:0}
+.mo-self{border-color:#96ebff}
+.mo-label{display:flex;align-items:center;gap:8px;font-size:clamp(1rem,2vw,1.35rem);font-weight:750}
+.mo-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-label b{margin-left:auto;color:#98ffdc;white-space:nowrap}
+.mo-track{position:relative;margin:8px 12px;height:24px;border-radius:12px;background:repeating-linear-gradient(90deg,#ffffff21 0 2px,transparent 2px 10%) center/100% 45% no-repeat,#090723;box-shadow:inset 0 0 0 1px #ffffff18}
+.mo-pair .mo-track{height:36px;margin:12px 16px}
+.mo-target,.mo-ghost{position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .1s linear;pointer-events:none}
+.mo-target{width:20%;height:100%;border-radius:8px;background:linear-gradient(90deg,#36e8bc50 47%,#96ffde 47% 53%,#36e8bc50 53%);border-inline:2px solid #95ffda;box-shadow:0 0 16px #47ffba45}
+.mo-world{position:relative}.mo-world.mo-lit{filter:brightness(1.16)}
+.mo-grid{position:absolute;inset:4% 8%;border:1px solid #ffcf7655;border-radius:50%;background:radial-gradient(ellipse,#ffcf7614 0 1px,transparent 2px),linear-gradient(90deg,transparent 49.7%,#ffe0a566 50%,transparent 50.3%);background-size:22px 22px,100% 100%;pointer-events:none}
+.mo-gust{position:absolute;z-index:2;left:8%;right:8%;top:22%;height:35%;border-top:2px dashed #8effde88;border-bottom:2px dashed #8effde55;transform:skewY(-7deg);animation:mo-gust 1.2s linear infinite;background:repeating-linear-gradient(90deg,transparent 0 22px,#9affdf33 23px 25px,transparent 26px 48px)}
+@keyframes mo-gust{to{background-position:48px 0;transform:skewY(7deg) translateX(10px)}}
+.mo-world .mo-track{position:relative;z-index:1}
+.mo-world .mo-ghost{z-index:2}
+.mo-ghost{display:flex;filter:drop-shadow(0 3px 3px #100933)}
+.mo-lit{filter:drop-shadow(0 0 6px #7afde1)}
+.mo-win{border-color:#ffdc75;box-shadow:inset 0 0 22px #ffdf7524;color:#ffdc75;animation:mo-beat .45s ease-out}
+.mo-controls{position:sticky;bottom:6px;z-index:1;box-shadow:0 -6px 26px #100d363d}
+.mo-controls label{display:block;font-weight:700}
+.mo-controls input[type=range]{accent-color:#82ffdb;cursor:pointer;height:44px;margin:0;padding:0;touch-action:none}
+.mo-controls button{font-size:.92rem;padding:10px 14px;min-height:44px;margin:3px;background:#d4cbff;color:#251848}
+.mo-controls [role=status]{font-size:.85rem;color:#d6d1fa}
+@keyframes mo-beat{from{transform:scale(.94);opacity:.65}}
+@media(prefers-reduced-motion:reduce){.mo-game *{animation:none;transition:none}}
+/* Balance is a glowing deck; Duel is a moving arena with a distinct target gate. */
+.mo-game{position:relative;isolation:isolate}
+.mo-game:before{content:'';position:absolute;z-index:-1;inset:34px -3% 0;border-radius:35px;background:radial-gradient(ellipse at 50% 60%,#44378b 0,#20184f 58%,#120d36 100%);box-shadow:inset 0 0 0 1px #fff2,0 16px 36px #0b082966}
+.mo-balance .mo-lane{background:linear-gradient(160deg,#352b71,#17133e);border-color:#77ead055;box-shadow:inset 0 1px #fff2,0 8px 0 #100c30}
+.mo-balance .mo-track{height:clamp(80px,12vh,116px);margin:12px 5%;border-radius:50%;background:radial-gradient(circle,#8af8d622 0 3px,transparent 4px),repeating-radial-gradient(ellipse,#fff2 0 1px,transparent 2px 22px),linear-gradient(180deg,#0a0928,#21164e);box-shadow:inset 0 0 25px #79fbd633,0 5px #0c0929}
+.mo-balance .mo-target{width:12%;height:72%;border-radius:50%;background:radial-gradient(circle,#fff9 0 5%,#55e9bd 7% 16%,#55e9bd33 17% 100%);border:2px solid #9affdf;box-shadow:0 0 22px #55e9bd}
+.mo-duel:before{background:radial-gradient(ellipse at 50% 60%,#5b326f,#22163f 60%,#120d36);}
+.mo-duel .mo-lane{background:linear-gradient(155deg,#39205d,#17112f);border-color:#ffb46a55}
+.mo-duel .mo-track{height:clamp(104px,17vh,148px);border-radius:50% 50% 18px 18px;background:repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 26px),linear-gradient(180deg,#ffbf6630,#17102e);box-shadow:inset 0 0 0 2px #ffbd6955, inset 0 -18px #0b0824,0 7px #0c0928}
+.mo-duel .mo-target{width:22%;height:78%;border-radius:48% 48% 12px 12px;background:linear-gradient(90deg,#ffb45422 45%,#ffe29b 46% 54%,#ffb45422 55%);border:2px solid #ffcb78;box-shadow:0 0 26px #ff9e4c88}
+.mo-duel .mo-ghost{filter:drop-shadow(0 0 8px #ffca72)}
+.mo-controls{background:linear-gradient(135deg,#2e2666f2,#151039f2);backdrop-filter:blur(10px)}
+@media(max-width:560px){.mo-game:before{inset:28px -8px 0}.mo-lanes{gap:10px}.mo-label{font-size:1rem}.mo-controls{padding:8px 10px}.mo-controls button{padding:8px 10px}}
+

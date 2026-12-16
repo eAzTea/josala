@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="none">
+ <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#132039"/><stop offset="1" stop-color="#27666a"/></linearGradient><pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" stroke="#e3f8ef" fill="none"/></pattern></defs>
+ <rect width="800" height="300" fill="url(#wall)"/><path d="M0 67 95 13H705L800 67M0 92 95 37H705L800 92M95 13v24l60-24v24l60-24v24l60-24v24l60-24v24l60-24v24l60-24v24l60-24v24l60-24v24l60-24v24l70-24v24" stroke="#53918f" fill="none" stroke-width="3"/>
+ <path d="M105 44h85m168 0h84m168 0h85" stroke="#fff2b4" stroke-width="6" stroke-linecap="round"/><path d="M0 135h800v34H0z" fill="#193541"/><path d="M0 145h800m-800 13h800" stroke="#45737a" stroke-width="3"/>
+ <path d="M0 170h800v130H0z" fill="#29686b"/><path d="M83 180h634l75 103H8Z" fill="#267f75" stroke="#ffefcc" stroke-width="3"/><path d="M76 189h648M19 270h762M236 180l-32 103M564 180l32 103M46 232h708" stroke="#e2eee1" stroke-width="2" fill="none"/>
+ <path d="m383 128 34 36v93l-34-55Z" fill="url(#mesh)"/><path d="m383 128 34 36m-34-36v80m34-44v98" fill="none" stroke="#ffdb8f" stroke-width="4"/>
+</svg>

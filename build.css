@@ -1,0 +1,41 @@
+.bb-stage{display:flex;flex-direction:column;gap:12px}
+.bb-board{position:relative}
+.bb-hud{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:12px;padding:6px 2px}
+.bb-hud b{font-size:1.1em}
+.bb-urgent{color:#ff6b6b}
+.bb-track,.bb-mini{width:100%;height:auto;display:block;border-radius:14px;touch-action:none}
+.bb-sky{fill:#1c1740}
+.bb-zone.bb-start{fill:#2f8f6b33}
+.bb-zone.bb-goal{fill:#ffda6433}
+.bb-label{fill:#fff;font-size:26px;font-weight:800;opacity:.7}
+.bb-ground{fill:#5b4a9e}
+.bb-obj{fill:#82ceff;stroke:#251944;stroke-width:3}
+.bb-spring{fill:#7fffd5}.bb-belt{fill:#ffa85d}.bb-lift{fill:#bc9aff}
+.bb-spikes,.bb-saw{fill:#ff6b6b}.bb-deadly{stroke:#fff}
+.bb-ghost{fill:#ffffff55;stroke:#fff;stroke-width:4;stroke-dasharray:8 6}
+.bb-ghost.bb-ok{fill:#7fffd555;stroke:#7fffd5}
+.bb-ghost.bb-bad{fill:#ff6b6b55;stroke:#ff6b6b}
+.bb-done{opacity:.45}
+.bb-note{text-align:center;padding:4px;margin:0;font-weight:600}
+.bb-win{font-size:1.3em}
+.bb-scores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px}
+.bb-scores span{background:#ffffff14;border-radius:10px;padding:4px 10px}
+.bb-result{padding:8px}
+.bb-table{display:flex;flex-direction:column;gap:6px}
+.bb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#ffffff10;border-radius:10px;padding:6px 10px}
+.bb-row span{margin-left:auto}
+.bb-panel{display:flex;flex-direction:column;gap:10px;max-width:620px;margin:0 auto;width:100%}
+.bb-panel h3{margin:0}
+.bb-hint{opacity:.8}
+.bb-hand{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bb-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;min-height:140px}
+.bb-card i{font-size:2em;font-style:normal}
+.bb-card em{font-size:.75em;color:#ff9a9a;font-style:normal}
+.bb-card small{font-size:.72em;opacity:.85;text-align:center}
+.bb-picked{outline:3px solid #7fffd5}
+.bb-builder .bb-mini{max-height:34vh}
+.bb-pad{display:flex;gap:10px;align-items:stretch}
+.bb-btn{flex:1;min-height:110px;font-size:1.8em;border-radius:18px;touch-action:none;user-select:none}
+.bb-jump{flex:1.4;background:#ffda64;color:#251944;font-weight:800}
+.bb-status{text-align:center;font-weight:700;min-height:1.4em}
+@media(max-width:640px){.bb-hud{font-size:.8em}.bb-card{min-height:120px}}

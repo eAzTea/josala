@@ -1,0 +1,88 @@
+﻿.sc {--accent:#d3afff;--wash:#55338a;--shape:22px;width:100%;max-width:860px;margin:10px auto;text-align:center;overflow-wrap:anywhere;animation:sc-arrive .32s ease-out}
+.sc-spy {--accent:#75ffdb;--wash:#124556;--shape:6px}
+.sc-saboteur {--accent:#ffcb69;--wash:#732e37;--shape:4px 18px}
+.sc-rather {--accent:#ffaddf;--wash:#722882;--shape:24px 24px 24px 5px}
+.sc-scene,.sc-card {position:relative;isolation:isolate;overflow:hidden;border-radius:var(--shape);background:linear-gradient(115deg,var(--wash),#18143e);border:1px solid #fff3}
+.sc-scene,.sc-line,.sc-first,.sc-meter {display:flex;align-items:center;justify-content:center;gap:10px}
+.sc-scene {padding:16px;gap:20px;text-align:left}
+.sc-scene:before,.sc-card:before {content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 12px);mask-image:linear-gradient(90deg,black,transparent 55%,black)}
+.sc-mark {width:80px;color:var(--accent);flex:none;filter:drop-shadow(0 3px 6px #10072d77)}
+.sc-look {animation:sc-look 4s infinite}
+.sc-spy :is(.sc-scene,.sc-card):before {background:linear-gradient(#75ffdb15 1px,transparent 1px),linear-gradient(90deg,#75ffdb15 1px,transparent 1px);background-size:16px 16px}
+.sc-spy .sc-line,.sc-spy .sc-card small {font-family:monospace}
+.sc-sweep {transform-origin:center;animation:sc-spin 4s linear infinite}
+.sc-saboteur :is(.sc-scene,.sc-card):before {background:repeating-linear-gradient(-55deg,var(--accent) 0 9px,#221930 9px 18px);height:6px;mask-image:none}
+.sc-pulse {animation:sc-pulse 1.25s infinite alternate}
+.sc-rather .sc-scene:before {background:radial-gradient(#ffaddf44 2px,transparent 2.5px) 0 0/14px 14px}
+.sc-rather .sc-scene {box-shadow:0 4px #ca62b0}
+.sc-bob {animation:sc-bob 2s infinite alternate ease-in-out;transform-origin:center}
+.sc-line {justify-content:flex-start}
+.sc-line small,.sc-card small {font-size:.77rem;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.sc-line strong {color:white;font-variant-numeric:tabular-nums;background:#120d4299;padding:4px 10px;border-radius:20px}
+.sc-line .sc-low {background:#8c2641;animation:sc-pulse .65s infinite alternate}
+.sc h3 {margin:6px 0 0;font-size:clamp(1.25rem,3vw,2rem);letter-spacing:-.03em;line-height:1.13;text-wrap:balance}
+.sc p {margin:14px auto;max-width:60ch;text-wrap:pretty;line-height:1.4}
+.sc>small,.sc-meter small {color:#dfd7ff}
+.sc button {min-height:48px;touch-action:manipulation;overflow-wrap:anywhere}
+.sc button:focus-visible {outline:3px solid white;outline-offset:3px}
+.sc .sc-card {display:grid;align-content:center;gap:6px;min-height:112px;width:min(100%,380px);margin:14px auto;color:white;border:2px solid var(--accent);box-shadow:0 5px #160e3a;user-select:none;-webkit-user-select:none}
+.sc-undercover .sc-card {outline:1px dashed #d3afff77;outline-offset:-8px}
+.sc .sc-card:focus-visible {outline:3px solid white;outline-offset:3px}
+.sc-card b {font-size:1.3rem;animation:sc-turn .4s ease-out}
+.sc .sc-card[aria-expanded=true] {background:var(--accent);color:#241639}
+.sc-card[aria-expanded=true]:before {inset:auto 0 0;height:6px;background:#241639;mask-image:none;transform-origin:left;animation:sc-drain 7s linear forwards}
+.sc-card[aria-expanded=true] small {color:#463058}
+.sc-first {margin:14px auto;font-weight:600;flex-wrap:wrap;gap:6px}
+.sc-first b {color:var(--accent);min-width:0}
+.sc-meter {margin:18px auto 0}
+.sc-meter progress {width:min(42%,240px);height:12px;accent-color:var(--accent)}
+.sc .sc-sealed {padding:24px;border:2px dashed var(--accent);color:var(--accent);border-radius:var(--shape);animation:sc-turn .4s ease-out}
+.sc-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.sc-grid>* {display:flex;align-items:center;gap:6px;min-width:0;padding:9px;position:relative;isolation:isolate;border-radius:var(--shape);border:1px solid #fff3;background:#19143ecc;color:white;text-align:left;font-size:1rem;line-height:1.18;animation:sc-arrive .35s ease-out backwards}
+.sc-grid>*:nth-child(even) {animation-delay:.08s}
+.sc-grid b {min-width:0}
+.sc-grid svg,.sc-grid strong,.sc-code {flex:none}
+.sc-code {padding:4px 6px;background:#ffcb6925;color:var(--accent);font:bold 14px monospace;border-radius:3px}
+.sc-grid strong,.sc-grid [aria-pressed=true]:after {margin-left:auto}
+.sc-grid [aria-pressed=true]:after {content:'✓';font-weight:900}
+.sc-grid [aria-pressed=true],.sc-grid .sc-top {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);background:var(--wash)}
+.sc-grid i {position:absolute;inset:0;z-index:-1;background:#ffffff20;border-radius:inherit;animation:sc-fill .8s ease-out both;transform-origin:left}
+.sc .sc-send {position:sticky;bottom:12px;z-index:1;background:var(--accent);color:#241639;box-shadow:0 5px 20px #160b39}
+.sc-reveal {margin:12px 0;animation:sc-turn .55s ease-out;background:radial-gradient(ellipse at center,var(--wash),transparent 72%)}
+.sc-reveal>strong {display:block;color:#ffdd75;font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:-.04em;line-height:1.1}
+.sc-reveal .sc-first {margin:5px auto}
+.sc-guess .sc-mark {width:100px}
+.sc-guess .sc-sweep {animation-duration:1.6s}
+@media(min-width:850px){
+  .tv .sc-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tv .sc-saboteur .sc-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tv .sc-grid>* {padding:6px 10px;min-height:44px}
+  .tv .sc-talk p,.tv .sc-guess p {font-size:1.18rem}
+  .tv .sc-result .sc-scene {padding:9px 14px}
+  .tv .sc-result h3 {font-size:1.4rem}
+  .tv .sc-result .sc-mark {width:54px}
+  .tv .sc-result .sc-grid {gap:5px;margin:8px 0}
+  .tv .sc-result .sc-reveal {margin:8px 0}
+}
+@media(max-width:520px){
+  .sc-scene {gap:9px;padding:12px 9px}
+  .sc .sc-mark {width:46px}
+  .sc-line {gap:5px}
+  .sc-line small {font-size:.68rem}
+  .sc-grid>* {font-size:.9rem;padding:7px;gap:4px}
+  .sc-grid svg {width:25px;height:25px}
+  .sc-grid strong {font-size:.8rem}
+  .sc-saboteur .sc-grid>* {flex-direction:column;text-align:center;justify-content:center}
+  .sc-saboteur .sc-grid strong,.sc-saboteur .sc-grid [aria-pressed=true]:after {margin:auto}
+  .sc-vote .sc-card {min-height:80px;padding:10px}
+}
+@keyframes sc-arrive {from{opacity:0;transform:translateY(12px)}}
+@keyframes sc-turn {from{opacity:0;transform:perspective(450px) rotateX(-80deg)}70%{transform:perspective(450px) rotateX(10deg)}}
+@keyframes sc-look {25%,40%{transform:translateX(-11px)}65%,80%{transform:translateX(11px)}}
+@keyframes sc-spin {to{transform:rotate(360deg)}}
+@keyframes sc-bob {from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes sc-pulse {to{opacity:.68}}
+@keyframes sc-fill {from{transform:scaleX(0)}}
+@keyframes sc-drain {to{transform:scaleX(0)}}
+html.still .sc,html.still .sc *,html.still .sc *:before {animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.sc,.sc *,.sc *:before{animation:none!important;transition:none!important}}
