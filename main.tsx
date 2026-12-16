@@ -31,7 +31,8 @@ import LaneView from './LaneView'
 import BaseballView from './BaseballView'
 import SwordView from './SwordView'
 const views={sword:SwordView,baseball:BaseballView,basketball:BasketballView,bowling:BowlingView,pins:LaneView,putt:LaneView,pingpong:Sport,badminton:Sport,tennis:Sport,volley:Sport,estimate:Estimate,balance:Motion,duel:Motion,spy:Social,saboteur:Social,rather:Social,undercover:Social,higher:Arcade,fake:Arcade,draw:Arcade,random:Arcade,build:Build,island:Island}
-const phoneControllerGames=new Set<GameId>(['sword','reaction','estimate','balance','duel','spy','saboteur','rather','undercover','higher','fake','draw','random'])
+const controllerExcludedGames=new Set<GameId>(['baseball','basketball','bowling','pins','putt','pingpong','badminton','tennis','volley','build','island'])
+const phoneControllerGames=new Set<GameId>((Object.keys(GAME_NAMES) as GameId[]).filter(game=>!controllerExcludedGames.has(game)))
 const islandCoverFallback=({currentTarget}: {currentTarget: HTMLImageElement})=>{ if(currentTarget.getAttribute('src')!=='/covers/island.svg') currentTarget.src='/covers/island.svg' }
 const sportCovers=new Set<GameId>(['tennis','volley','pingpong','badminton','baseball','basketball','bowling','sword','pins','putt','balance','duel'])
 const cover=(game:GameId)=>`/covers/${game}${sportCovers.has(game)?'-court':''}.webp`
@@ -218,6 +219,7 @@ function App(){
     const ready=!tooMany&&players.length>=MIN_PLAYERS[game]&&players.every(p=>p.online&&p.ready)
     const View=game==='reaction'?null:views[game]
     const playing=phase==='playing'
+    const controllerMode=!!me&&phoneControllerGames.has(game)&&!lobby
     const url=roomUrl(hostKey??code)
     const time=(pid:string)=>hits[pid]>=0?hits[pid]:Infinity
     const list=result?[...players].sort((a,b)=>time(a.id)-time(b.id)):players
@@ -229,7 +231,7 @@ function App(){
       <Ghost player={p} size={44}/><b>{result&&time(p.id)<Infinity?`${list.findIndex(x=>time(x.id)===time(p.id))+1}. `:''}{p.name}</b>
       <span>{result?(hits[p.id]===-1?'Fehlstart':p.id in hits?hits[p.id]+' ms':'Zeit um'):!p.online?'Offline':p.ready?'✓ Bereit':'Wartet'}</span></div>):<p className="roster__empty">Noch niemand beigetreten.</p>}</>
     const connect=lobby&&!me
-    return <section className={me?'panel':'panel tv'} data-game={game} data-phase={gameOver?'result':phase} data-controller={me&&playing&&phoneControllerGames.has(game)?'true':undefined}>{me&&<PlayerEdge color={me.color}/>}{me?<small className="gc-actor"><Ghost player={me} size={38}/><span className="gc-actor__name">{me.name}</span><span className={`gc-actor__role ${host?'is-host':'is-player'}`}>{host?'Host':'Mitspieler'}</span></small>:createPortal(<small className="gc-actor gc-actor--brand"><span className="gc-brand" translate="no">Game<span>City</span><i aria-hidden><Ghost player={{id:'star',name:'',face:0,color:1,ready:true,online:true}} size={40}/></i></span>{!lobby&&<span className="gc-phase">{phaseLabel}</span>}</small>,document.body)}
+    return <section className={me?'panel':'panel tv'} data-game={game} data-phase={gameOver?'result':phase} data-controller={controllerMode?'true':undefined} aria-label={controllerMode?`${GAME_NAMES[game]} – Controller`:undefined}>{me&&<PlayerEdge color={me.color}/>}{me?<small className="gc-actor"><Ghost player={me} size={38}/><span className="gc-actor__name">{me.name}</span><span className={`gc-actor__role ${host?'is-host':''} ${controllerMode?'is-controller':host?'':'is-player'}`}>{host?(controllerMode?'Host-Controller':'Host'):controllerMode?'Controller':'Mitspieler'}</span></small>:createPortal(<small className="gc-actor gc-actor--brand"><span className="gc-brand" translate="no">Game<span>City</span><i aria-hidden><Ghost player={{id:'star',name:'',face:0,color:1,ready:true,online:true}} size={40}/></i></span>{!lobby&&<span className="gc-phase">{phaseLabel}</span>}</small>,document.body)}
       {!connect||hostKey?<h2 className="gc-title" aria-live="polite" key={title}>{!hostKey&&<img src={cover(game)} onError={game==='island'?islandCoverFallback:undefined} width="480" height="240" alt=""/>}{title}</h2>:null}
       {gameOver&&(host?<div role="group" aria-label="Nach der Partie">
         <button disabled={!ready} onClick={()=>send({type:'start',round})}>Nochmal spielen</button>

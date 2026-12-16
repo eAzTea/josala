@@ -19,6 +19,10 @@
   .panel[data-phase]:not(.tv)>.gc-actor svg{width:36px;height:36px;flex:none}
   .panel[data-phase]:not(.tv)>.gc-actor .gc-actor__name{flex:1;max-width:none;font-size:.95rem;text-align:left}
   .gc-actor__role.is-player{border-color:#78e5cd5c;background:#78e5cd14;color:#a9f3e2}
+  .gc-actor__role.is-controller{border-color:#78e5cd80;background:#78e5cd22;color:#b5ffed}
+  .panel[data-controller=true]{align-content:start;justify-content:flex-start;gap:clamp(10px,2vh,16px)}
+  .panel[data-controller=true]>.gc-actor{align-self:stretch}
+  .panel[data-controller=true] :is(button,input:not([type=checkbox])){min-height:56px;touch-action:manipulation}
   .panel[data-phase=lobby]:not(.tv)>.gc-title{display:none}
   .panel[data-phase=lobby]:not(.tv) .gc-games{
     display:grid;width:100%;height:min(45svh,420px);min-height:240px;max-height:none;overflow-x:hidden;overflow-y:auto;
