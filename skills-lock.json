@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "77e21e469fd375eea9f4b57ba14fc8820c5eb7f908ca3e08805be7cec375e139"
+    },
+    "threejs-aaa-graphics-builder": {
+      "source": "majidmanzarpour/threejs-game-skills",
+      "sourceType": "github",
+      "skillPath": "skills/threejs-aaa-graphics-builder/SKILL.md",
+      "computedHash": "2a5a678ecfad9e67a6df775807e5c010d1bc88a2206006161763a8e06cafbbc1"
+    }
+  }
+}

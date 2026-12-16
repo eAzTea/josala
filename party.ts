@@ -1,0 +1,8 @@
+import type {Player} from './shared'
+export type GameId='sword'|'baseball'|'basketball'|'bowling'|'pins'|'putt'|'pingpong'|'badminton'|'tennis'|'volley'|'reaction'|'estimate'|'balance'|'duel'|'undercover'|'spy'|'saboteur'|'rather'|'higher'|'fake'|'draw'|'random'|'build'|'island'
+export interface GameContext {players:Player[];game:GameId;used:Set<string>;publish:()=>void;previous:number}
+export interface GameEngine {view:(id:string)=>unknown;input:(id:string,value:unknown)=>void;stop:()=>void;done:()=>boolean}
+export interface GameProps {players:Player[];game:GameId;id:string;data:unknown;act:(value:unknown)=>void;round:number}
+export const MIN_PLAYERS:Record<GameId,number>= {baseball:2,basketball:2,sword:2,bowling:1,pins:2,putt:2,pingpong:2,badminton:2,tennis:2,volley:2,reaction:2,estimate:2,balance:2,duel:2,undercover:3,spy:3,saboteur:3,rather:2,higher:2,fake:2,draw:2,random:2,build:1,island:1}
+export const maxPlayers=(game:GameId)=>game==='baseball'?2:game==='pingpong'||game==='badminton'||game==='sword'||game==='tennis'||game==='volley'?2:game==='build'||game==='island'?4:12
+export const GAME_NAMES:Record<GameId,string>={baseball:'Baseball: Flutlicht-Duell',basketball:'Korbnacht',sword:'Runenklingen',bowling:'Bowling',pins:'Kegelgasse',putt:'Glühgrün',pingpong:'Tischtennis',badminton:'Federflug-Badminton',tennis:'Court-Duell',volley:'Strandvolleyball',estimate:'Zahlensprung',draw:'Draw & Guess',random:'Random Challenge',reaction:'Reaction Rush',balance:'Balance Master',duel:'Motion Duel',undercover:'Undercover',spy:'The Spy',saboteur:'Saboteur',rather:'Who Would Rather?',higher:'Higher or Lower',fake:'Fact or Fake',build:'Build & Break',island:'Insel-Party'}

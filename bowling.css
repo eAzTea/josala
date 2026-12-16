@@ -1,0 +1,8 @@
+.bw-game small{display:block;margin-top:.4rem}
+@keyframes bw-intro{from{transform:scale(.85);opacity:0}}
+.bw-game button{width:100%;min-height:44px}
+.bw-game>strong,.bw-star{display:block;background:#191339;color:#ffda73;text-align:center;letter-spacing:.1em;padding:.5rem;border-radius:.5rem;text-shadow:0 0 10px #f06}
+.bw-game .bw-pad{display:grid;place-content:center;gap:.6rem;height:clamp(155px,27dvh,300px);margin:.6rem 0;border:2px solid #64fdeb;border-radius:1rem;touch-action:none;user-select:none;cursor:grab;color:white;text-align:center;background:linear-gradient(90deg,transparent calc(var(--aim) - 2px),#42ffdc88 var(--aim),transparent calc(var(--aim) + 2px)),radial-gradient(ellipse at bottom,#4740a3,#151232)}
+.bw-pad b{font-size:1.2rem;text-shadow:0 1px 4px #100a32}
+.bw-pad:focus-visible{outline:3px solid #ffd44f}
+@media(prefers-reduced-motion:no-preference){.bw-game canvas,.bw-game>strong,.bw-star{animation:bw-intro .55s ease-out}}

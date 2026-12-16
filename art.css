@@ -1,0 +1,29 @@
+.wisp { display:inline-block; flex:none; vertical-align:middle; overflow:visible }
+.wisp-body,.wisp-hand,.wisp-star,.wisp-eyes,.wisp-shadow { transform-box:fill-box; transform-origin:center; animation-delay:inherit }
+@media (prefers-reduced-motion:no-preference) {
+  .wisp-body { animation:wisp-hover 3.2s ease-in-out infinite; animation-delay:inherit }
+  .wisp-shadow { animation:wisp-pool 3.2s ease-in-out infinite; animation-delay:inherit }
+  .wisp-hand { transform-origin:right center; animation:wisp-wave 3.2s ease-in-out infinite; animation-delay:inherit }
+  .wisp-eyes { animation:wisp-blink 4.7s ease-in-out infinite; animation-delay:inherit }
+  .wisp-star { animation:wisp-spark 2.4s ease-in-out infinite; animation-delay:inherit }
+}
+@keyframes wisp-hover { 0%,100% { transform:translateY(2px) rotate(-3deg) } 50% { transform:translateY(-4px) rotate(3deg) } }
+@keyframes wisp-pool { 50% { transform:scaleX(.68); opacity:.12 } }
+@keyframes wisp-wave { 15%,35% { transform:rotate(38deg) } 25%,45% { transform:rotate(-8deg) } }
+@keyframes wisp-blink { 0%,69%,73%,77%,81%,100% { transform:scaleY(1) } 71%,79% { transform:scaleY(.08) } }
+@keyframes wisp-spark { 50% { transform:rotate(34deg) scale(.58); opacity:.64 } }
+.wisp-editor,.ink-pad { display:grid; justify-items:center; gap:12px; margin:12px auto; min-width:0; width:100% }
+.ink-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:6px }
+.wisp-editor .ink-tools button,.ink-tools button { min-height:44px; padding:9px 14px; color:white; background:#ffffff12; border:1px solid #ffffff36; font-size:.88rem }
+.wisp-colors button { min-height:0; border-radius:50% }
+.wisp-editor .wisp-colors { gap:6px; margin:4px 0 }
+.wisp-editor .wisp-colors button { width:26px; height:26px; min-height:0; padding:0; border-radius:50%; font-size:.6rem }
+.wisp-editor button:focus-visible,.ink-tools button:focus-visible { outline:3px solid #ffda64; outline-offset:2px }
+.ink-paper { display:block; width:100%; height:auto; aspect-ratio:8/5; background:#fffaf0; border-radius:12px; box-shadow:0 4px 0 #120d3444 }
+.ink-pad { color:#eeeaff; font-size:.9rem; font-weight:600; max-width:640px }
+.ink-pad .ink-paper { touch-action:none; user-select:none; -webkit-touch-callout:none; cursor:crosshair; background-image:radial-gradient(#38226422 1px,transparent 1.3px); background-size:18px 18px }
+.wisp-editor .ink-pad { max-width:480px }
+.wisp-editor .ink-paper path { stroke-width:21 }
+@media (prefers-reduced-motion:reduce) {
+  .wisp-editor button,.ink-tools button { transition:none; transform:none !important }
+}
