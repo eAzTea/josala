@@ -53,6 +53,19 @@ export default function Estimate({players,id,data,act}:GameProps){
   const player=(pid:string)=>players.find(p=>p.id===pid)!
   const lead=Math.max(...runners.map(r=>r.position))
   const winners=runners.filter(r=>r.position===lead).map(r=>player(r.id).name)
+  if(id!=='display') return <section className="est est-controller">
+    <div className="est-status"><span>Frage {turn} / {limit}</span>{solution?'Auflösung':<Clock key={turn} remaining={remaining}/>}</div>
+    <h3 key={turn}>{text} <em>({unit})</em></h3>
+    {solution?<div className="est-personal-result" role="status">
+      <strong>{fmt.format(solution.answer)} {unit}</strong>
+      <span>{solution.source.replace(' · ', ', ')}</span>
+      {me?.guess?<><b>Dein Tipp: {fmt.format(me.guess.number)} {unit}</b><span>Abstand: {fmt.format(me.distance!)} · {me.closest?'Am nächsten dran':'Feldbewegung'} · +{me.move}{me.back?' (1 zurück)':''}</span></>:<span>Du hast keinen Tipp abgegeben.</span>}
+      {finished?<b>{lead?`Sieg: ${winners.join(' & ')}`:'Unentschieden'}</b>:id==='host'?<button onClick={()=>act({type:'next',turn})}>Nächste Frage →</button>:<span>Der Host startet die nächste Frage.</span>}
+    </div>:me?.ready?<div className="est-controller-wait" role="status"><strong>✓ Tipp gespeichert</strong><span>Du stehst auf Feld {me.position}. Schau für den Spielstand auf den Bildschirm.</span></div>:me?<>
+      {hint[me.effect]&&<p className="est-note">{hint[me.effect]}</p>}
+      <Entry key={turn} turn={turn} unit={unit} act={act}/>
+    </>:<p>Du bist gerade nur Zuschauer.</p>}
+  </section>
   return <section className="est">
     <div className="est-status"><span>Frage {turn} / {limit}</span>{solution?'Auflösung':<><Clock key={turn} remaining={remaining}/><span>{runners.filter(r=>r.ready).length} / {players.length} Tipps</span></>}</div>
     <h3 key={turn}>{text} <em>({unit})</em></h3>
@@ -60,7 +73,7 @@ export default function Estimate({players,id,data,act}:GameProps){
       <strong>{fmt.format(solution.answer)} {unit}</strong>
       <div>Quelle: {solution.source.replace(' · ', ', ')}</div>
       {finished && <b>{lead?`Sieg: ${winners.join(' & ')}`:'Unentschieden – alle am Start'}</b>}
-      {!finished && id==='host' && <button onClick={()=>act({type:'next',turn})}>Nächste Frage →</button>}
+      {!finished && <span>Die nächste Frage startet über den Controller.</span>}
     </div> : me && <>
       {hint[me.effect] && <p className="est-note">{hint[me.effect]}</p>}
       {me.ready?<p role="status">Tipp gespeichert! Warte auf die Auflösung.</p>:<Entry key={turn} turn={turn} unit={unit} act={act}/>}

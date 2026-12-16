@@ -102,6 +102,15 @@ export default function Motion({id,players,data,act,game}:GameProps){
   const duel = game==='duel', end = seconds===0
   const ordered = [...lanes].sort((a,b)=>end ? b.points-a.points : Number(b===mine)-Number(a===mine))
   const visible = !end && mine && !duel ? [mine] : ordered
+  if(id!=='display') return <section className={`mo-game mo-controller ${duel?'mo-duel':'mo-balance'}`}>
+    <div className="mo-clock">{end?ordered[0]?.points===ordered[1]?.points?'Gleichstand!':'Endstand':<>{practice?'Start in':'Spielzeit'} <strong key={seconds}>{seconds} s</strong></>}</div>
+    {mine?<>
+      {end?<div className="mo-controller-results">{ordered.map((lane,index)=><div key={lane.id} className={lane===mine?'mo-controller-self':''}><span>{index+1}. {players.find(p=>p.id===lane.id)?.name}</span><b>{lane.points} Punkte</b></div>)}</div>:<>
+        <div className="mo-controller-card"><b>{mine.points} Punkte</b><span>{duel?'Ziehe den Regler zum Licht. Wer im Zielfeld näher dran ist, punktet.':'Halte deinen Geist in der Lichtzone. Steuere mit dem Finger gegen den Wind.'}</span>{mine.scoring&&<strong role="status">Du bist im Zielfeld!</strong>}</div>
+        <Controls act={act} game={game}/>
+      </>}
+    </>:<p>Du schaust zu. Die Runde läuft auf dem Bildschirm.</p>}
+  </section>
   return <div className={`mo-game ${duel?'mo-duel':'mo-balance'} ${visible.length>6?'mo-many':''}`}>
     <div className="mo-clock">{end ? ordered[0].points===ordered[1].points ? 'Gleichstand!' : 'Endstand' : <>{practice?'Start in':'Spielzeit'} <strong key={seconds}>{seconds} s</strong></>}</div>
     {!end && <div>{duel?'Folge dem Licht! Im Zielfeld punktet, wer näher am Strich ist.':'Halte deinen Geist in der wandernden Lichtzone. Steuere gegen den Wind!'}

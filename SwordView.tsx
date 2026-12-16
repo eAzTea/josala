@@ -66,6 +66,13 @@ export default function SwordView({id,players,data,act}:GameProps){
     return runeScene(scene,camera,()=>live.current,()=>motion.matches)
   },[])
   const winner=last.length&&last[0]!==last[1]?((last[0]+1)%3===last[1]?0:1):-1
+  if(id!=='display') return <section className="rk-arena rk-controller" aria-label="Runenklingen Steuerung">
+    <small>{finished?'Partie beendet':`Runde ${turn} von 5`}</small>
+    <h2 className={finished?'rk-final':''}>{finished?(scores[0]===scores[1]?'Unentschieden!':`${players[scores[0]>scores[1]?0:1].name} gewinnt!`):'Wähle deine Rune'}</h2>
+    <div className="rk-mobile-score"><span>{players[0].name}<b>{scores[0]}</b></span><i>:</i><span>{players[1].name}<b>{scores[1]}</b></span></div>
+    {last.length>0&&<p className={winner<0?'':'rk-point'} role="status">Letzte Runde: {runes[last[0]]} gegen {runes[last[1]]}. {winner<0?'Gleichstand.':`Punkt für ${players[winner].name}!`}</p>}
+    {!finished&&<><p className="rk-mobile-hint">Tippe eine große Rune. Sonne schlägt Mond, Mond schlägt Stern, Stern schlägt Sonne.</p><RuneControls {...{turn,locked,act}}/></>}
+  </section>
   return <section className="rk-arena" aria-label="Runenklingen">
     <h2 key={finished?'final':'play'} className={finished?'rk-final':''}>{finished?(scores[0]===scores[1]?'Unentschieden!':`${players[scores[0]>scores[1]?0:1].name} gewinnt!`):`Runde ${turn} von 5`}</h2>
     <p>{players[0].name} <strong>{scores[0]} : {scores[1]}</strong> {players[1].name}</p>

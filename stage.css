@@ -85,5 +85,13 @@ main:has(>.panel[data-phase]:not([data-phase=lobby],[data-phase=result])){positi
 .action .pad{opacity:1;max-width:72vw}.action strong{font-size:clamp(2rem,5vw,4rem)}
 @media(max-width:850px){.tv[data-phase=lobby]:has(.gc-title img){display:flex;padding:16px}.tv[data-phase=lobby] .gc-title img{width:min(240px,60vw)}.gc-connect{grid-template-columns:1fr}.gc-actor--brand{gap:8px;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left))}.gc-actor--brand .gc-brand{font-size:clamp(1.5rem,7vw,2.2rem)}.panel.tv[data-phase=lobby]:not(:has(.gc-title img)){padding-top:82px}.tv .roster{width:100%}.tv .invite{max-width:100%}}
 @media(min-width:851px) and (max-height:800px){.tv[data-phase]:not([data-phase=lobby])>.gc-actor{display:none}.tv .gc-title{font-size:1.45rem;margin:0 0 6px}.tv .roster{margin:6px 0}}
+.panel[data-controller=true]{align-content:start;justify-content:flex-start;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) max(14px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0,#403477,#17133ef7 62%);text-align:center}
+.panel[data-controller=true]>.gc-title{display:none}
+.panel[data-controller=true]>.gc-actor{position:sticky;top:env(safe-area-inset-top);z-index:4;align-self:center;width:fit-content;max-width:90%;min-height:44px;padding:3px 14px;border:1px solid #ffffff24;border-radius:999px;background:#171339e8;backdrop-filter:blur(10px);box-shadow:0 5px 16px #0b082866}
+.panel[data-controller=true]>.gc-actor svg{width:30px;height:30px}
+.panel[data-controller=true][data-game=reaction] .action{margin:2vh auto}
+.panel[data-controller=true][data-game=reaction] .action .pad{width:min(78vw,360px);max-width:100%;font-size:clamp(2rem,10vw,3.8rem)}
+.panel[data-controller=true][data-game=reaction] .action p{font-size:1.1rem}
+.panel[data-controller=true] :is(button,input){font-size:1rem}
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

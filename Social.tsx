@@ -87,6 +87,37 @@ export default function Social({players, game, id, data, act}: GameProps) {
   const verdict = !result ? '' : !cast ? 'Keine Stimmen' : top.length > 1 ? 'Gleichstand' : sabotage ? (result.specialWins ? 'Falle ausgelöst' : 'Falle umgangen')
     : top[0] !== result?.special ? 'Nicht enttarnt' : !spy ? 'Enttarnt' : result.guess ? `Tipp: ${result.guess}` : 'Tipp verpasst'
   const task = rather ? 'Wer passt am besten? Du darfst dich selbst wählen.' : sabotage ? 'Wähle eine Option für die Crew.' : `Wen verdächtigst du?`
+  const phaseName={talk:spy?'Verhör':sabotage?'Krisenrat':'Hinweisrunde',predict:'Menschenkenntnis',vote:'Geheime Wahl',guess:'Letzte Chance',result:'Auflösung'}[phase]
+  if(!display) return <section className={`sc sc-${game} sc-controller sc-${phase}`} key={phase}>
+    <div className="sc-control-top"><small>{phaseName}</small>{!result&&<Clock remaining={remaining}/>}</div>
+    <h2 className="sc-control-prompt">{guessing?'Spion enttarnt! Welcher Ort war es?':prompt}</h2>
+    {!mine&&secret&&<Secret text={secret} title={spy?'Deine Akte':sabotage?'Dein Auftrag':'Dein Codewort'}/>}
+    {phase==='talk'&&<>
+      <p className="sc-control-hint">{rules}</p>
+      {sabotage&&<div className="sc-grid sc-readonly">{options.map((o,i)=><div key={o}>{tile(o,i)}</div>)}</div>}
+      <div className="sc-control-starter"><small>Beginnt</small>{tile(starter)}</div>
+      {id==='host'?<button className="sc-send sc-control-primary" onClick={()=>act('vote')}>Zur Abstimmung →</button>:<p className="sc-control-wait">Die Abstimmung startet nach der Gesprächszeit.</p>}
+    </>}
+    {(phase==='vote'||phase==='predict')&&<>
+      <div className="sc-meter"><progress aria-label="Abgegebene Stimmen" value={cast} max={players.length}/><small>{cast} / {players.length} Stimmen</small></div>
+      {mine?<p role="status" className="sc-sealed">✓ Deine Wahl ist gespeichert. Warte auf die Auflösung.</p>:<>
+        <p className="sc-control-hint">{phase==='predict'?'Auf wen hat dein Gegenüber getippt?':task}</p>
+        {options.length>0?<Ballot options={options.filter(o=>rather||sabotage||o!==id)} {...{act,guessing,tile}}/>:<p className="sc-control-wait">Deine Stimme ist bereits gespeichert.</p>}
+      </>}
+    </>}
+    {guessing&&<>
+      <p className="sc-control-hint">{options.length?'Wähle den Ort. Ein richtiger Tipp rettet dich.':'Der Spion hat einen Versuch. Bleibt still!'}</p>
+      {!mine&&options.length>0&&<Ballot options={options} {...{act,guessing,tile}}/>}
+    </>}
+    {result&&<>
+      <div className="sc-reveal" role="status"><strong>{winner}</strong><p>{verdict}</p>
+        {result.special&&<div className="sc-control-secret">{role}: {tile(result.special)}<br/>{result.answer}{result.explanation&&<p>{result.explanation}</p>}{result.other&&<p>Anderes Wort: {result.other}</p>}</div>}
+        {result.matched&&<p>Fremden Tipp erraten: {result.matched.map(key=>person(key)?.name).join(', ')||'niemand'}</p>}
+      </div>
+      <div className="sc-grid sc-readonly">{options.map((o,i)=><div key={o} className={top.includes(o)?'sc-top':''}>{tile(o,i)}<strong>{result.counts[i]}</strong></div>)}</div>
+      <small>{cast} von {players.length} Stimmen</small>
+    </>}
+  </section>
   return <section className={`sc sc-${game} sc-${phase}`} key={phase}>
     <div className="sc-scene">
       <Emblem game={game}/>
@@ -99,7 +130,7 @@ export default function Social({players, game, id, data, act}: GameProps) {
       <p>{rules}</p>
       {sabotage && <div className="sc-grid">{options.map((o,i) => <div key={o}>{tile(o,i)}</div>)}</div>}
       <div className="sc-first">{tile(starter)} beginnt</div>
-      {id === 'host' ? <button className="sc-send" onClick={() => act('vote')}>Zur Abstimmung →</button> : <small>Wahl nach Ablauf oder auf Host-Signal</small>}
+      <small>Die Abstimmung wird auf dem Controller gestartet.</small>
     </>}
     {(phase === 'vote'||phase==='predict') && <>
       <div className="sc-meter"><progress aria-label="Abgegebene Stimmen" value={cast} max={players.length}/><small>{cast} / {players.length} Stimmen</small></div>
