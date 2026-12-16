@@ -67,6 +67,7 @@ export class Room extends DurableObject {
 
     this.ctx.blockConcurrencyWhile(async () => {
       const saved = await ctx.storage.get("room");
+      this.lastSeen = (await ctx.storage.get("lastSeen")) ?? 0;
       if (saved) {
         this.state = saved.state;
         this.used = new Set(saved.used ?? []);
@@ -191,22 +192,25 @@ export class Room extends DurableObject {
     throw new Error("Kein freier Host-Code");
   }
 
-  async hostPresent() {
+  async refreshPresence() {
     this.lastSeen = Date.now();
+    await this.ctx.storage.put("lastSeen", this.lastSeen);
     await this.env.REGISTRY.getByName("registry").touch(this.code);
-    await this.ctx.storage.setAlarm(Date.now() + EXPIRY_MS);
+    await this.ctx.storage.setAlarm(this.lastSeen + KEEPALIVE_MS);
   }
 
   async alarm() {
+    const connected = [...this.members.values()].some((member) => member.ws);
     const online = this.state?.players.some((p) => p.online);
 
-    // Waehrend einer Runde am Leben halten (Engine-Zustand ist nur im Speicher)
-    if (this.state?.phase === "playing" && online) {
-      await this.ctx.storage.setAlarm(Date.now() + KEEPALIVE_MS);
+    // Ein offenes Raumfenster haelt die Lobby auch waehrend der Wartezeit offen.
+    // In einer laufenden Runde bleibt der Worker fuer verbundene Spieler ebenfalls wach.
+    if (connected || (this.state?.phase === "playing" && online)) {
+      await this.refreshPresence();
       return;
     }
 
-    const last = this.lastSeen ?? (await this.ctx.storage.get("lastSeen")) ?? 0;
+    const last = this.lastSeen || (await this.ctx.storage.get("lastSeen")) || 0;
     if (Date.now() - last < EXPIRY_MS) {
       await this.ctx.storage.setAlarm(last + EXPIRY_MS);
       return;
@@ -275,7 +279,7 @@ export class Room extends DurableObject {
           practice: false,
           hostKey: await this.newHostKey(),
         };
-        await this.hostPresent();
+        await this.refreshPresence();
         id = "display";
       } else if (cmd.type === "join" || cmd.type === "resume") {
         if (!this.state) return fail("Raum nicht gefunden oder abgelaufen.");
@@ -346,14 +350,14 @@ export class Room extends DurableObject {
       ws.serializeAttachment(a);
 
       send(ws, "ticket", { id, token, code: this.state.code });
-      if (cmd.type === "join" && id === "host") await this.hostPresent();
+      if (cmd.type === "join" && id === "host") await this.refreshPresence();
       await this.persist();
       return this.publish();
     }
 
     // ------------------------------------------------------- ab hier: Member
     if (cmd.type === "present") {
-      if (member.id === "host") await this.hostPresent();
+      if (member.id === "host") await this.refreshPresence();
       return;
     }
 
