@@ -22,6 +22,7 @@ import './style.css'
 import './party.css'
 import './stage.css'
 import './lobby.css'
+import './mobile-shell.css'
 
 import Sport from './SportView'
 import BasketballView from './BasketballView'
@@ -228,7 +229,7 @@ function App(){
       <Ghost player={p} size={44}/><b>{result&&time(p.id)<Infinity?`${list.findIndex(x=>time(x.id)===time(p.id))+1}. `:''}{p.name}</b>
       <span>{result?(hits[p.id]===-1?'Fehlstart':p.id in hits?hits[p.id]+' ms':'Zeit um'):!p.online?'Offline':p.ready?'✓ Bereit':'Wartet'}</span></div>):<p className="roster__empty">Noch niemand beigetreten.</p>}</>
     const connect=lobby&&!me
-    return <section className={me?'panel':'panel tv'} data-game={game} data-phase={gameOver?'result':phase} data-controller={me&&playing&&phoneControllerGames.has(game)?'true':undefined}>{me&&<PlayerEdge color={me.color}/>}{me?<small className="gc-actor"><Ghost player={me} size={38}/><span className="gc-actor__name">{me.name}</span>{host&&<span className="gc-actor__role">Host</span>}</small>:createPortal(<small className="gc-actor gc-actor--brand"><span className="gc-brand" translate="no">Game<span>City</span><i aria-hidden><Ghost player={{id:'star',name:'',face:0,color:1,ready:true,online:true}} size={40}/></i></span>{!lobby&&<span className="gc-phase">{phaseLabel}</span>}</small>,document.body)}
+    return <section className={me?'panel':'panel tv'} data-game={game} data-phase={gameOver?'result':phase} data-controller={me&&playing&&phoneControllerGames.has(game)?'true':undefined}>{me&&<PlayerEdge color={me.color}/>}{me?<small className="gc-actor"><Ghost player={me} size={38}/><span className="gc-actor__name">{me.name}</span><span className={`gc-actor__role ${host?'is-host':'is-player'}`}>{host?'Host':'Mitspieler'}</span></small>:createPortal(<small className="gc-actor gc-actor--brand"><span className="gc-brand" translate="no">Game<span>City</span><i aria-hidden><Ghost player={{id:'star',name:'',face:0,color:1,ready:true,online:true}} size={40}/></i></span>{!lobby&&<span className="gc-phase">{phaseLabel}</span>}</small>,document.body)}
       {!connect||hostKey?<h2 className="gc-title" aria-live="polite" key={title}>{!hostKey&&<img src={cover(game)} onError={game==='island'?islandCoverFallback:undefined} width="480" height="240" alt=""/>}{title}</h2>:null}
       {gameOver&&(host?<div role="group" aria-label="Nach der Partie">
         <button disabled={!ready} onClick={()=>send({type:'start',round})}>Nochmal spielen</button>
@@ -280,7 +281,7 @@ function App(){
     </section>
   }
   return <><City/><main inert={!!room && !online}>{screen()}</main>
-    {id==='host'&&state&&<button className="gc-game-exit" disabled={!online} onClick={()=>state.phase==='lobby'?games.current?.focus():send({type:'lobby',round:state.round})}>{state.phase==='lobby'?'Zur Spieleliste':'Spiel beenden'}</button>}
+    {id==='host'&&state&&<button className="gc-game-exit" aria-label={state.phase==='lobby'?'Zur Spieleliste':'Spiel beenden'} title={state.phase==='lobby'?'Zur Spieleliste':'Spiel beenden'} disabled={!online} onClick={()=>state.phase==='lobby'?games.current?.focus():send({type:'lobby',round:state.round})}>{state.phase==='lobby'?'Zur Spieleliste':'Spiel beenden'}</button>}
     <button ref={gear} className="gc-gear" aria-label="Einstellungen" aria-expanded={settings} aria-controls="gc-settings" onClick={()=>keep(v=>!v)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
     </button>
