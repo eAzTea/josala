@@ -21,6 +21,7 @@ import {IslandMotion} from './IslandMotion'
 import './style.css'
 import './party.css'
 import './stage.css'
+import './lobby.css'
 
 import Sport from './SportView'
 import BasketballView from './BasketballView'
@@ -237,22 +238,30 @@ function App(){
       {game==='island'&&me&&<IslandMotion/>}
       {playing&&View&&<View key={round} {...{players,game,id,data,round}} act={value=>send({type:'act',round,value})}/>}
       {connect&&(hostKey?<div className="gc-connect">
-        <div className="gc-box gc-box--qr"><a href={url} target="_blank" rel="noopener" aria-label="Controller öffnen"><QRCodeSVG value={url} size={240} marginSize={4}/></a></div>
-        <div className="gc-box gc-box--code"><span className="invite__label">Einmaliger Host-Code</span><code className="invite__code">{hostKey}</code>
-          <p>QR-Code scannen oder „Mit Code beitreten“ wählen.</p></div>
-        <div className="gc-box gc-box--players"><span className="invite__label">Mitspieler</span><div className="roster">{rows}</div></div>
+        <div className="gc-connect__invite">
+          <div className="gc-connect__qr"><a href={url} target="_blank" rel="noopener" aria-label="Controller öffnen"><QRCodeSVG value={url} size={208} marginSize={4}/></a></div>
+          <div className="gc-connect__steps"><span className="gc-connect__eyebrow">Mitspielen in 10 Sekunden</span><p>QR-Code scannen oder auf dem Handy „Mit Code beitreten“ wählen.</p>
+            <div className="gc-connect__code"><small>Einmaliger Host-Code</small><code>{hostKey}</code></div>
+          </div>
+        </div>
+        <div className="gc-connect__players"><div className="gc-connect__players-head"><b>Mitspieler</b><span>{players.length} im Raum</span></div><div className="gc-connect__roster">{rows}</div></div>
       </div>:<div className="gc-lobby">
-        <div className="gc-lobby__game">
-          <img src={cover(game)} onError={game==='island'?islandCoverFallback:undefined} width="480" height="240" alt=""/>
-          <h3 className="gc-lobby__name">{GAME_NAMES[game]}</h3>
+        <div className="gc-lobby__main">
+          <div className="gc-lobby__game">
+            <img src={cover(game)} onError={game==='island'?islandCoverFallback:undefined} width="480" height="240" alt=""/>
+            <div className="gc-lobby__game-copy"><small>HEUTIGES SPIEL</small><h3>{GAME_NAMES[game]}</h3></div>
+          </div>
+          <div className="gc-lobby__invite">
+            <div className="gc-lobby__qr"><a href={url} target="_blank" rel="noopener" aria-label="Controller öffnen"><QRCodeSVG value={url} size={176} marginSize={4}/></a></div>
+            <div className="gc-lobby__code"><small>Raumcode</small><code>{code}</code><p>Auf dem Handy „Mit Code beitreten“ wählen.</p></div>
+          </div>
         </div>
-        <div className="gc-lobby__side">
-          <div className="gc-box gc-box--qr"><a href={url} target="_blank" rel="noopener" aria-label="Controller öffnen"><QRCodeSVG value={url} size={240} marginSize={4}/></a></div>
-          <div className="gc-box gc-box--code"><span className="invite__label">Raumcode</span><code className="invite__code">{code}</code></div>
+        <div className="gc-lobby__players">
+          <div className="gc-lobby__players-head"><b>Mitspieler</b><span>{players.length} im Raum</span></div>
+          <div className="gc-lobby__player-grid">{players.length?players.map(p=><div className="gc-figure" key={p.id}>
+            <Ghost player={p} size={52}/><span><b>{p.name}</b><small>{!p.online?'Offline':'Verbunden'}</small></span></div>)
+            :<p className="gc-lobby__empty">Noch niemand da. QR-Code scannen oder Raumcode auf dem Handy eingeben.</p>}</div>
         </div>
-        <div className="gc-lobby__players">{players.length?players.map(p=><div className="gc-figure" key={p.id}>
-          <Ghost player={p} size={104}/><b>{p.name}</b><span>{!p.online?'Offline':p.ready?'Bereit':'Wartet'}</span></div>)
-          :<p className="gc-lobby__empty">Noch niemand da – QR scannen oder Code eingeben.</p>}</div>
       </div>)}
       {lobby&&!hostKey&&<><p key={game}>{rules[game]}</p>
         {host&&<nav ref={games} tabIndex={-1} aria-label="Spieleliste" className="gc-games">{(Object.keys(GAME_NAMES) as GameId[]).map(g=><button key={g} aria-pressed={g===game} onClick={()=>send({type:'select',game:g,round})}>
