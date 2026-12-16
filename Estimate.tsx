@@ -27,12 +27,12 @@ function Entry({turn,unit,act}:Pick<EstimateView,'turn'|'unit'> & Pick<GameProps
     if(valid && (keyboard || ink)) act({type:'guess',turn,number,ink:keyboard?stamp(text):ink})
   }}>
     {!keyboard && <><b>Schreib deine Zahl mit dem Finger</b><InkPad label="Deine Schätzung" value={ink} onChange={draw}/></>}
-    <label>{keyboard?'Schätzung':'Dieselbe Zahl zur Wertung eintippen'} · {unit}
+    <label>{keyboard?'Schätzung':'Dieselbe Zahl zur Wertung eintippen'} ({unit})
       <input inputMode="decimal" autoComplete="off" placeholder="Ohne Tausenderpunkte" value={text} maxLength={18} onChange={e=>type(e.target.value)}/>
     </label>
     {text && !valid && <p>Bitte eine Zahl wie 1200 oder 3,5 eingeben.</p>}
     <button disabled={!valid || (!keyboard && !ink)}>{valid?`${fmt.format(number)} ${unit} abgeben`:'Tipp abgeben'}</button>
-    <label className="est-key"><input type="checkbox" checked={keyboard} onChange={e=>toggle(e.target.checked)}/> Nur Tastatur · Ziffern stempeln</label>
+    <label className="est-key"><input type="checkbox" checked={keyboard} onChange={e=>toggle(e.target.checked)}/> Ziffern per Tastatur stempeln</label>
   </form>
 }
 
@@ -58,7 +58,7 @@ export default function Estimate({players,id,data,act}:GameProps){
     <h3 key={turn}>{text} <em>({unit})</em></h3>
     {solution ? <div className="est-answer" role="status">
       <strong>{fmt.format(solution.answer)} {unit}</strong>
-      <div>Quelle: {solution.source}</div>
+      <div>Quelle: {solution.source.replace(' · ', ', ')}</div>
       {finished && <b>{lead?`Sieg: ${winners.join(' & ')}`:'Unentschieden – alle am Start'}</b>}
       {!finished && id==='host' && <button onClick={()=>act({type:'next',turn})}>Nächste Frage →</button>}
     </div> : me && <>
@@ -77,9 +77,8 @@ export default function Estimate({players,id,data,act}:GameProps){
         return <span key={r.id} className="est-token" style={{left:`${x*100/6}%`,top:`${y*50}%`,width:`${13/cols}%`}}><Ghost player={player(r.id)} size={Math.floor(48/rows)}/></span>
       })}
     </div>
-    <div className="est-rules">Am nächsten: +2 · <strong>↶ −1 sofort zurück</strong> · Nächster Tipp: <b>✦ +1 bei ±20 %</b> oder <em>◎ nur ±10 % zählt</em>. Wer zuerst im Ziel oder am Ende vorn ist, gewinnt.</div>
     <div className="est-list">{runners.map(r=><div key={r.id} className={r.closest?'est-best':''}>
-      <div><Ghost player={player(r.id)} size={28}/><b>{player(r.id).name}</b> · {r.position}</div>
+      <div><Ghost player={player(r.id)} size={28}/><b>{player(r.id).name}</b>: Feld {r.position}</div>
       {solution ? r.guess ? <>
         <InkView value={r.guess.ink}/>
         <b>{fmt.format(r.guess.number)} {unit}</b>

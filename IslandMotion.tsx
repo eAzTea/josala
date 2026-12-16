@@ -24,7 +24,7 @@ export function IslandMotion(){
       if(count<10){
         if(count&&Math.hypot(g.x-ox/count,g.y-oy/count,g.z-oz/count)>2){count=0;ox=oy=oz=0}
         ox+=g.x;oy+=g.y;oz+=g.z;count++
-        if(count===10)setStatus('Kalibriert · Schütteln und Neigen aktiv')
+        if(count===10)setStatus('Schütteln und Neigen aktiv')
         return
       }
       const now=performance.now(),a=e.acceleration
@@ -36,5 +36,5 @@ export function IslandMotion(){
     window.addEventListener('devicemotion',read)
     return ()=>{clearTimeout(timeout);window.removeEventListener('devicemotion',read)}
   },[active])
-  return <details className="island-sensor"><summary>Steuerung · {active?'Sensor + Touch':'Touch'}</summary><p role="status">{available?status:'Touch aktiv. Sensorsteuerung benötigt HTTPS und ein kompatibles Handy.'}</p>{available&&<button className="alt" onClick={()=>{if(active){setActive(false);setStatus('Touch aktiv')}else void enable()}}>{active?'Nur Touch verwenden':'Sensor aktivieren und kalibrieren'}</button>}</details>
+  return <details className="island-sensor"><summary>Steuerung: {active?'Sensor + Touch':'Touch'}</summary><p role="status">{available?status:'Touch aktiv. Sensorsteuerung benötigt HTTPS und ein kompatibles Handy.'}</p>{available&&<button className="alt" onClick={()=>{if(active){setActive(false);setStatus('Touch aktiv')}else void enable()}}>{active?'Nur Touch verwenden':'Sensor aktivieren und kalibrieren'}</button>}</details>
 }

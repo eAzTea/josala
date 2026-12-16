@@ -111,8 +111,8 @@ export function social({players, game, used, publish}: GameContext): GameEngine 
         view.options = id === special ? [...places] : []
       } else if (ids.includes(id)) {
         view.mine = phase==='predict'?predictions.get(id):votes.get(id)
-        if (!rather) view.secret = sabotage ? (id === special ? `Sabotage · Lenke die Wahl auf: ${answer}` : `Crew · Deine Beobachtung: ${parts[crew.indexOf(id)%2]}`)
-          : spy ? (id === special ? 'Spion · Finde den Ort heraus!' : `Ort · ${answer}`) : (id === special ? other : answer)
+        if (!rather) view.secret = sabotage ? (id === special ? `Sabotageziel: ${answer}` : `Deine Beobachtung: ${parts[crew.indexOf(id)%2]}`)
+          : spy ? (id === special ? 'Spion: Finde den Ort heraus!' : `Ort: ${answer}`) : (id === special ? other : answer)
       }
       return view
     },

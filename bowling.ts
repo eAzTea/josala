@@ -1,12 +1,19 @@
 import {tiltDelta} from './tiltDelta'
 import type {GameContext,GameEngine} from './party'
 
-const rack=[20,40,60,80,30,50,70,40,60,50]
+export const rack=[20,40,60,80,30,50,70,40,60,50]
+
+export function swipeDuration(up:number,elapsed:number){
+  if(up<48)return null
+  return Math.round(Math.max(650,Math.min(1450,550+elapsed*150/up)))
+}
+
 function newLane(){
   return {pins:rack,frames:[[]] as number[][],roll:0,last:'',finished:false}
 }
 type Lane=ReturnType<typeof newLane>
-export type BowlingState={lane?:Lane;board:{id:string;score:number;frame:number;finished:boolean;last:string}[]}
+export type Replay={id:string;sequence:number;pins:number[];aim:number;duration:number}
+export type BowlingState={lane?:Lane;replay?:Replay;board:{id:string;score:number;frame:number;finished:boolean;last:string}[]}
 
 function score(frames:number[][]){
   const rolls=frames.flat()
@@ -45,16 +52,20 @@ function roll(lane:Lane,aim:number){
 
 export function bowling({players,publish}:GameContext):GameEngine {
   const lanes=new Map(players.map(p=>[p.id,newLane()]))
+  let replay:Replay|undefined
   return {stop(){},done:()=>[...lanes.values()].every(l=>l.finished),
     view(id):BowlingState{
       const board=Array.from(lanes,([id,l])=>({id,score:score(l.frames),frame:l.frames.length,finished:l.finished,last:l.last}))
-      return {lane:lanes.get(id),board:board.sort((a,b)=>b.score-a.score)}
+      return {lane:lanes.get(id),replay:id==='display'?replay:undefined,board:board.sort((a,b)=>b.score-a.score)}
     },
     input(id,v){
       const lane=lanes.get(id)
       if(!lane||lane.finished||!v||typeof v!=='object'||!('roll' in v)||v.roll!==lane.roll||!('aim' in v))return
       const {aim}=v
       if(typeof aim!=='number'||!Number.isInteger(aim)||aim<0||aim>100)return
+      const duration='duration' in v?v.duration:950
+      if(typeof duration!=='number'||!Number.isInteger(duration)||duration<650||duration>1450)return
+      replay={id,sequence:(replay?.sequence??0)+1,pins:lane.pins,aim,duration}
       roll(lane,aim)
       publish()
     }}

@@ -23,3 +23,14 @@ for(const [dx,dy,rune] of [[-1.8,0,0],[0,1.8,1],[1.8,0,2]]){
   assert.equal(sample(1700,dx,dy).pick,-1);sample(1800);sample(1850,dx,dy);sample(1900,dx,dy,false)
   assert.equal(sample(2500,dx,dy).pick,-1)
 }
+
+import {swipeRune} from './swipeRune'
+assert.deepEqual([[-60,3],[3,-60],[3,60],[60,3],[3,4],[40,40]].map(([x,y])=>swipeRune(x,y)),[0,1,1,2,-1,-1])
+
+import {Scene,PerspectiveCamera,Mesh} from 'three'
+import {runeScene} from './runeScene'
+const stage=new Scene(),state:SwordState={turn:1,scores:[0,0],locked:false,last:[],finished:false}
+const frame=runeScene(stage,new PerspectiveCamera(),()=>state,()=>true)
+const visible=()=>stage.children.filter(obj=>obj instanceof Mesh&&obj.visible).length
+frame(0);const empty=visible();state.locked=true;frame(1);assert.equal(visible(),empty)
+state.turn++;state.last=[0,1];state.scores=[1,0];frame(2);assert.equal(visible(),empty+3)

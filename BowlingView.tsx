@@ -1,11 +1,26 @@
 import {useEffect,useRef,useState} from 'react'
-import {afterRoll,tiltAim} from './bowling'
+import GameStage from './GameStage'
+import {bowlingScene,type LanePose} from './bowlingScene'
+import {afterRoll,tiltAim,swipeDuration,rack,type Replay} from './bowling'
 import type {GameProps} from './party'
 import type {BowlingState} from './bowling'
 import './bowling.css'
 
-function Alley({pins,send}:{pins:number[];send:(aim:number)=>void}){
-  const [target,setTarget]=useState(50),[shot,setShot]=useState<number|null>(null)
+function Stage({pins,aim,replay}:{pins:number[];aim:number;replay?:Omit<Replay,'id'>}){
+  const pose=useRef<LanePose>({pins,aim,shot:null})
+  const [setup]=useState(()=>bowlingScene(pose))
+  useEffect(()=>{
+    if(!replay){pose.current={pins,aim,shot:null};return}
+    const {duration}=replay
+    const start=performance.now()-(matchMedia('(prefers-reduced-motion: reduce)').matches?duration:0)
+    pose.current={pins:replay.pins,aim:replay.aim,shot:{start,duration,remaining:afterRoll(replay.pins,replay.aim)}}
+  },[replay?.sequence,replay?null:pins,replay?null:aim])
+  return <GameStage setup={setup} label={'Bowlingbahn mit Pins bei '+pins.filter(Boolean).join(', ')+' Prozent'}/>
+}
+
+function Alley({pins,send}:{pins:number[];send:(aim:number,duration:number)=>void}){
+  const [target,setTarget]=useState(50),[shot,setShot]=useState<Omit<Replay,'id'>>()
+  const drag=useRef<{id:number;y:number;start:number}|null>(null)
   const [sensor,setSensor]=useState(false),[message,setMessage]=useState('')
   const origin=useRef<number|null>(null)
   async function enable(){
@@ -14,7 +29,7 @@ function Alley({pins,send}:{pins:number[];send:(aim:number)=>void}){
       if(!window.isSecureContext||!api||api.requestPermission&&await api.requestPermission()!=='granted')throw Error()
       origin.current=null
       setMessage('Kurz ruhig halten …');setSensor(true)
-    }catch{setMessage('Neigung nicht verfügbar. Nutze den Regler.')}
+    }catch{setMessage('Neigung nicht verfügbar. Nutze das Touchpad.')}
   }
   useEffect(()=>{
     if(!sensor)return
@@ -26,49 +41,71 @@ function Alley({pins,send}:{pins:number[];send:(aim:number)=>void}){
       last=Date.now()
       const tilt=[-90,180,270].includes(rotation)?-raw:raw
       if(angle!==rotation||origin.current===null){
-        angle=rotation;origin.current=tilt;setMessage('Kalibriert · sanft nach links oder rechts neigen.')
+        angle=rotation;origin.current=tilt;setMessage('Kalibriert.')
       }
       setTarget(tiltAim(tilt,origin.current))
     }
     const timer=setInterval(()=>{
-      if(Date.now()-last>2200){setSensor(false);setMessage('Kein Signal. Nutze den Regler.')}
+      if(Date.now()-last>2200){setSensor(false);setMessage('Kein Signal. Nutze das Touchpad.')}
     },300)
     window.addEventListener('deviceorientation',read)
     return ()=>{clearInterval(timer);window.removeEventListener('deviceorientation',read)}
   },[sensor])
-  const rolling=shot!==null,aim=shot??target,remaining=afterRoll(pins,aim),full=pins.every(Boolean)
+  const aim=shot?.aim??target
   const timer=useRef<number>(0)
   useEffect(()=>()=>clearTimeout(timer.current),[])
-  function launch(){
-    setShot(aim)
-    timer.current=window.setTimeout(()=>{send(aim);setShot(null);setTarget(50)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:850)
+  function launch(value:number,duration:number){
+    setShot({sequence:0,pins,aim:value,duration})
+    timer.current=window.setTimeout(()=>{send(value,duration);setShot(undefined)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration)
+  }
+  function position(e:React.PointerEvent<HTMLDivElement>){
+    if(sensor)return target
+    const {left,width}=e.currentTarget.getBoundingClientRect()
+    return Math.max(0,Math.min(100,Math.round(100*(e.clientX-left)/width)))
   }
   return <>
-    <div className="bw-hall"><strong>★ NEON BOWL ★</strong>
-    <div className="bw-lane" role="img" aria-label={`Stehende Pins bei ${pins.filter(Boolean).join(', ')} Prozent von links`}>
-      {full&&[45,55].map(x=><span key={x} style={{left:`${x}%`}}/>)}
-      {pins.map((x,i)=>x>0&&<i key={i} className={rolling&&!remaining[i]?'bw-fall':''} style={{left:`${x}%`,top:`${i<4?5:i<7?19:i<9?33:47}%`}}/>)}
-      <div style={{left:`${aim}%`}}><b className={rolling?'bw-roll':''}/></div>
-    </div></div>
-    <label>{full?'Ziele ins Gold':'Triff die übrigen Pins'} · {aim}%
-      <input type="range" disabled={rolling} value={aim} onChange={e=>{setSensor(false);setMessage('');setTarget(e.target.valueAsNumber)}}/>
-    </label>
-    <button disabled={rolling} onClick={launch}>Rollen</button>
-    <button className="alt" disabled={rolling} onClick={enable}>{sensor?'Neu kalibrieren':'Neigung aktivieren'}</button>
-    <small>Handy festhalten, nur leicht neigen. Der Regler schaltet auf Touch.</small>
+    <Stage pins={pins} aim={aim} replay={shot}/>
+    <div className="bw-pad" role="button" tabIndex={0} style={{'--aim':aim+'%'} as React.CSSProperties}
+      aria-label={'Ziel '+aim+' Prozent. Pfeile zum Zielen, Eingabe zum Rollen.'}
+      onPointerDown={e=>{
+        if(shot||drag.current||e.button!==0)return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current={id:e.pointerId,y:e.clientY,start:e.timeStamp};setTarget(position(e))
+      }}
+      onPointerMove={e=>{if(drag.current?.id===e.pointerId)setTarget(position(e))}}
+      onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}
+      onPointerUp={e=>{
+        const d=drag.current
+        if(!d||d.id!==e.pointerId)return
+        drag.current=null
+        const duration=swipeDuration(d.y-e.clientY,e.timeStamp-d.start)
+        if(duration)launch(position(e),duration)
+      }}
+      onKeyDown={e=>{
+        if(shot||drag.current)return
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setTarget(Math.max(0,Math.min(100,target+(e.key==='ArrowLeft'?-1:1))))}
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)launch(target,950)}
+      }}>
+      <b>{shot?'Kugel rollt …':'↑ Nach oben wischen'}</b>
+      <span>{pins.every(Boolean)?'Gold bei 45 / 55 %':'Pins bei '+pins.filter(Boolean).join(', ')+' %'}</span><span>Ziel: {aim}%</span>
+      <span>{sensor?'Mit Neigung zielen':'Seitlich zielen'}</span>
+    </div>
+    <button className="alt" disabled={!!shot} onClick={enable}>{sensor?'Neu kalibrieren':'Neigung aktivieren'}</button>
+    {sensor&&<button onClick={()=>{setSensor(false);setMessage('')}}>Mit Touch zielen</button>}
+    <small>Handy festhalten, nur leicht neigen.</small>
     <small role="status">{message}</small>
   </>
 }
 
 export default function BowlingView({players,id,data,act}:GameProps){
-  const {board,lane}=data as BowlingState,end=board.every(p=>p.finished)
+  const {board,lane,replay}=data as BowlingState,end=board.every(p=>p.finished)
   const name=(key:string)=>players.find(p=>p.id===key)?.name
   return <section className="bw-game">
-    <h3>{end?'Endstand':lane&&!lane.finished?`Frame ${lane.frames.length}/10 · Wurf ${lane.frames.at(-1)!.length+1}`:'Zwischenstand'}</h3>
-    {lane&&<p key={lane.roll} className={lane.last.includes('!')?'bw-star':''} role="status">{lane.last||'Bereit'} · {board.find(p=>p.id===id)?.score} Punkte</p>}
-    {lane&&!lane.finished&&<Alley pins={lane.pins} send={aim=>act({roll:lane.roll,aim})}/>}
+    <h3>{end?'Endstand':lane&&!lane.finished?`Frame ${lane.frames.length}, Wurf ${lane.frames.at(-1)!.length+1}`:'Zwischenstand'}</h3>
+    {lane&&<p key={lane.roll} className={lane.last.includes('!')?'bw-star':''} role="status">{lane.last||'Bereit'}</p>}
+    {lane&&!lane.finished&&<Alley pins={lane.pins} send={(aim,duration)=>act({roll:lane.roll,aim,duration})}/>}
+    {id==='display'&&<>{replay&&<p>Letzter Wurf von {name(replay.id)}</p>}<Stage pins={replay?.pins??rack} aim={replay?.aim??50} replay={replay}/></>}
     {end&&<strong>{board.length===1?`${board[0].score} von 300 Punkten`:`Gewonnen: ${board.filter(p=>p.score===board[0].score).map(p=>name(p.id)).join(' & ')}`}</strong>}
-    <small>Jeder Pin zählt. Strike (X) zählt die nächsten zwei Würfe extra, Spare (/) den nächsten. In Frame 10 gibt es dafür Zusatzwürfe.</small>
-    <ol>{board.map(p=><li key={p.id}>{name(p.id)} · {p.score} Punkte · {p.finished?'fertig':`Frame ${p.frame}`} {p.last}</li>)}</ol>
+    <ol>{board.map(p=><li key={p.id}>{name(p.id)}: {p.score} Punkte</li>)}</ol>
   </section>
 }

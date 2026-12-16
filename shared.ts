@@ -12,6 +12,6 @@ export type Ticket = {code:string; token:string; id:string}
 export type Command = {type:'create'} | {type:'present'} | {type:'resume'; code:string; token:string}
   | {type:'join'; code:string; name:string; face:number; color:number; ink?:string}
   | {type:'select'; game:GameId; round:number} | {type:'act'; round:number; value:unknown}
-  | {type:'ready'; ready:boolean} | {type:'start'|'tap'|'lobby'; round:number}
+  | {type:'ready'; ready:boolean} | {type:'start'|'tap'|'lobby'|'removeOffline'; round:number}
 export interface ClientEvents { command:(cmd:Command)=>void }
 export interface ServerEvents { roomClosed:()=>void; state:(s:State)=>void; ticket:(t:Ticket)=>void; problem:(text:string)=>void }

@@ -1,5 +1,6 @@
+import MotionStage from './MotionStage'
 import {tiltDelta} from './tiltDelta'
-﻿import {useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import type {GameProps} from './party'
 import type {MotionView} from './motion'
 import {Ghost} from './Art'
@@ -32,6 +33,10 @@ function Controls({act,game}:Pick<GameProps,'act'|'game'>){
     axis.current = value
     setLevel(value)
   }
+  function move(e:React.PointerEvent<HTMLDivElement>){
+    const {left,width}=e.currentTarget.getBoundingClientRect()
+    if(width)touch(Math.max(-1,Math.min(1,2*(e.clientX-left)/width-1)))
+  }
   async function enable(){
     const token = ++request.current
     const api = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {requestPermission?:()=>Promise<string>}
@@ -42,7 +47,7 @@ function Controls({act,game}:Pick<GameProps,'act'|'game'>){
       setSensor(true)
       setMessage('Gerät ruhig halten …')
     } catch {
-      if(token===request.current) setMessage('Kein Zugriff – nutze den Regler.')
+      if(token===request.current) setMessage('Kein Zugriff – nutze das Touchpad.')
     }
   }
   useEffect(()=>{
@@ -57,13 +62,13 @@ function Controls({act,game}:Pick<GameProps,'act'|'game'>){
       if(origin.current===null || previousAngle!==angle){
         previousAngle = angle
         origin.current = tilt
-        setMessage('Kalibriert · nach links oder rechts neigen')
+        setMessage('Kalibriert')
       }
       axis.current = Math.max(-1,Math.min(1,tiltDelta(tilt,origin.current)*gain/2500))
     }
     function reset(){ origin.current = null; axis.current = null }
     const timer = setInterval(()=>{
-      if(Date.now()-last>2200) touch(0,'Kein Sensorsignal – nutze den Regler.')
+      if(Date.now()-last>2200) touch(0,'Kein Sensorsignal – nutze das Touchpad.')
     },300)
     window.addEventListener('deviceorientation',read)
     window.addEventListener('orientationchange',reset)
@@ -74,18 +79,19 @@ function Controls({act,game}:Pick<GameProps,'act'|'game'>){
     }
   },[sensor,gain])
   return <div className="mo-controls">
-    <label>← {game==='duel'?'Position wählen':'Gegensteuern'} →
-      <input type="range" min={-100} max={100} value={Math.round(level*100)}
-        onPointerDown={()=>touch(level)} onChange={e=>touch(e.target.valueAsNumber/100)}
-        onPointerCancel={()=>touch(0)}/>
-    </label>
-    {game==='balance' && <button type="button" onClick={()=>touch(0)}>Regler zentrieren</button>}
+    <div className="mo-pad" role="slider" tabIndex={0} aria-label={game==='duel'?'Position wählen':'Gegensteuern'} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(level*100)}
+      onPointerDown={e=>{if(e.isPrimary){e.currentTarget.setPointerCapture(e.pointerId);move(e)}}}
+      onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))move(e)}}
+      onPointerUp={e=>{if(e.isPrimary){if(game==='balance')touch(0);else move(e)}}} onPointerCancel={e=>{if(e.isPrimary)touch(0)}}
+      onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End',' '].includes(e.key)){e.preventDefault();touch(e.key==='Home'?-1:e.key==='End'?1:e.key===' '?0:Math.max(-1,Math.min(1,level+(e.key==='ArrowRight'?.1:-.1))))}}}>
+      <span>← {game==='duel'?'Zur Position ziehen':'Zum Gegensteuern ziehen'} →</span><i style={{left:position(level)}}/>
+    </div>
     {available && (sensor ? <>
       <button onClick={()=>{origin.current=null;setMessage('Gerät ruhig halten …')}}>Neu kalibrieren</button>
       <button onClick={()=>touch(0)}>Nur Touch</button>
-      <label>Empfindlichkeit · {gain} %<input type="range" min={50} max={200} step={10} value={gain} onChange={e=>setGain(e.target.valueAsNumber)}/></label>
+      <label>Empfindlichkeit: {gain} %<input type="range" min={50} max={200} step={10} value={gain} onChange={e=>setGain(e.target.valueAsNumber)}/></label>
     </> : <button onClick={enable}>Neigung aktivieren</button>)}
-    <div role="status">{available ? message || 'Optional: Gerät gerade halten und aktivieren.' : window.isSecureContext ? 'Touch aktiv · kein Sensor verfügbar' : 'Touch aktiv · Neigung braucht HTTPS'}</div>
+    <div role="status">{available ? message || 'Optional: Gerät gerade halten und aktivieren.' : window.isSecureContext ? 'Kein Sensor verfügbar. Touch ist aktiv.' : 'Neigung braucht HTTPS. Touch ist aktiv.'}</div>
   </div>
 }
 
@@ -97,21 +103,22 @@ export default function Motion({id,players,data,act,game}:GameProps){
   const ordered = [...lanes].sort((a,b)=>end ? b.points-a.points : Number(b===mine)-Number(a===mine))
   const visible = !end && mine && !duel ? [mine] : ordered
   return <div className={`mo-game ${duel?'mo-duel':'mo-balance'} ${visible.length>6?'mo-many':''}`}>
-    <div className="mo-clock">{end ? ordered[0].points===ordered[1].points ? 'Gleichstand!' : 'Endstand' : <>{practice?'Training · Start in':'Spielzeit'} <strong key={seconds}>{seconds} s</strong></>}</div>
+    <div className="mo-clock">{end ? ordered[0].points===ordered[1].points ? 'Gleichstand!' : 'Endstand' : <>{practice?'Start in':'Spielzeit'} <strong key={seconds}>{seconds} s</strong></>}</div>
     {!end && <div>{duel?'Folge dem Licht! Im Zielfeld punktet, wer näher am Strich ist.':'Halte deinen Geist in der wandernden Lichtzone. Steuere gegen den Wind!'}
       {!duel && <b className="mo-wind">Wind {wind<0?'←':'→'} {Math.round(Math.abs(wind)*100)} %</b>}
     </div>}
-    {!mine && id!=='display' && <b>Du schaust zu · Bei Revanche wechselt das Paar.</b>}
+    {!mine && id!=='display' && <b>Du schaust zu.</b>}
+    {id==='display'&&<MotionStage state={data as MotionView} duel={duel} players={players}/>} 
     <div className={`mo-lanes ${duel&&lanes.length===2?'mo-pair':''}`}>
       {visible.map(lane=>{
         const player = players.find(p=>p.id===lane.id)!
         const winner = end && lane.points===ordered[0].points
         return <div key={lane.id} className={`mo-lane ${lane===mine?'mo-self':''} ${winner?'mo-win':''}`}>
           <div className="mo-label">{end && <><Ghost player={player} size={36}/>{winner?'★':`${ordered.findIndex(l=>l.points===lane.points)+1}.`}</>}
-            <span>{player.name}{lane===mine?' · Du':''}</span>
+            <span>{player.name}{lane===mine?' (du)':''}</span>
             <b>{!end && lane.scoring?'＋ ':''}{lane.points} P.</b>
           </div>
-          {!end && <div className={`mo-world ${lane.scoring?'mo-lit':''}`} aria-hidden="true">
+          {!end && mine && <div className={`mo-world ${lane.scoring?'mo-lit':''}`} aria-hidden="true">
             {duel ? <div className="mo-grid"/> : <div className="mo-gust" style={{animationDirection:wind<0?'reverse':'normal',opacity:Math.abs(wind)+.15}}/>}
             <div className="mo-track">
               <div className="mo-target" style={{left:position(target)}}/>

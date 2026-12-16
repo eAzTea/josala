@@ -145,8 +145,14 @@ io.on('connection', socket=>{
       return publish()
     }
     if(cmd.type==='lobby'){
+      if(s.phase!=='lobby') s.round++
       game.stop()
       s.phase='lobby'
+      s.count=0
+      delete s.feint
+      return publish()
+    }
+    if(cmd.type==='removeOffline' && s.phase==='lobby'){
       s.players=s.players.filter(p=>p.online)
       for(const [key,m] of current.members) if(!m.socket && m.id!=='display') current.members.delete(key)
       return publish()

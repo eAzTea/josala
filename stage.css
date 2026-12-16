@@ -7,6 +7,7 @@ main header h1{position:relative;width:fit-content;margin:24px auto 28px;letter-
 main header h1 span{color:#ff826a}main header h1 i{position:absolute;right:-.14em;top:-.38em;transform:rotate(22deg);line-height:0;font-size:inherit}
 main header h1 i svg{width:.56em;height:.56em;filter:drop-shadow(0 5px 0 #361853)}
 main header .marquee{display:inline-block;background:#251645cc;border:1px solid #78e5cd66;padding:8px 16px;border-radius:999px;color:#bff5e9;font-family:inherit;font-size:clamp(.72rem,1.1vw,.85rem);font-weight:700;letter-spacing:0;text-transform:none}
+.gc-game-exit{position:fixed;z-index:8;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:9px 14px;font-size:.85rem}
 .gc-gear{position:fixed;z-index:8;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:#171339e6;border:1px solid #ffffff3d;color:#eeebff;backdrop-filter:blur(10px);box-shadow:0 6px 18px #0b082899}
 .gc-gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button.gc-gear:hover:not(:disabled){transform:none;filter:none;box-shadow:0 6px 18px #0b082899;background:#2b2160f2}
@@ -39,7 +40,10 @@ button.gc-toggle:hover:not(:disabled){transform:none;filter:none;box-shadow:none
 .gc-title{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:clamp(1.3rem,3vw,2.1rem);margin:8px 0 12px;animation:score .28s both}
 .gc-title img{width:2.6em;height:1.3em;border-radius:.28em;box-shadow:0 2px 0 #ffffff46}
 .panel[data-phase]:not([data-phase=lobby]){padding:14px clamp(12px,2vw,28px);background:linear-gradient(155deg,#32245af7,#100f34f7)}
-.tv[data-phase]:not([data-phase=lobby]){width:min(1200px,96vw)}
+.tv[data-phase=result]{width:min(1200px,96vw)}
+main:has(>.panel[data-phase]:not([data-phase=lobby],[data-phase=result])){position:fixed;inset:0;height:100svh;height:100dvh;min-height:0;padding:0;place-items:stretch;grid-template-rows:minmax(0,1fr)}
+.panel[data-phase]:not([data-phase=lobby],[data-phase=result]){width:100%;min-height:0;margin:0;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));border:0;border-radius:0;box-shadow:none;animation:none;overflow:auto;scrollbar-width:none;justify-content:safe center}
+.panel[data-phase=playing] :is(.sp-arena,.sc,.korb-court){width:100%;max-width:none}
 .tv[data-phase=lobby]:has(.gc-title img){display:grid;grid-template-columns:1fr 1fr;align-items:center;align-content:center;gap:6px 24px;padding:22px 34px}
 .tv[data-phase=lobby] .gc-actor,.tv[data-phase=lobby] .roster{grid-column:1/-1}
 .tv[data-phase=lobby]:has(.gc-title img) .invite{grid-column:2;grid-row:2/4;margin:0;gap:14px}

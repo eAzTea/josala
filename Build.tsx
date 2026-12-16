@@ -25,9 +25,9 @@ function Board({players,data}:GameProps&{data:View}){
     <div className="bb-hud">
       <span>Runde {round}/{maxRounds}</span>
       <b className={left<=3&&phase!=='race'?'bb-urgent':''}>
-        {phase==='draft'&&`Kartenwahl · ${left}s`}
-        {phase==='build'&&`${actor?.name} platziert · ${left}s`}
-        {phase==='race'&&`Rennen · ${left}s`}
+        {phase==='draft'&&`Kartenwahl: ${left} s`}
+        {phase==='build'&&`${actor?.name} platziert: ${left} s`}
+        {phase==='race'&&`Rennen: ${left} s`}
         {phase==='result'&&'Auswertung'}
         {phase==='match'&&'Match beendet'}
       </b>
@@ -54,8 +54,8 @@ function Board({players,data}:GameProps&{data:View}){
       <div className="bb-table">{racers.map(r=><div key={r.id} className="bb-row">
         <Ghost player={players.find(p=>p.id===r.id)??{...r,ready:true}} size={30}/>
         <b>{r.name}</b>
-        <span>{r.finishTime!==null?`${r.finishTime.toFixed(1)}s`:'nicht im Ziel'} · {r.deaths}× Sturz</span>
-        <span>Platzpunkte {breakdown[r.id]?.place??0} · Ziel {breakdown[r.id]?.finish??0} · Fallen {breakdown[r.id]?.traps??0} = <b>+{breakdown[r.id]?.total??0}</b></span>
+        <span>{r.finishTime!==null?`${r.finishTime.toFixed(1)}s`:'nicht im Ziel'}</span>
+        <span><b>+{breakdown[r.id]?.total??0} Punkte</b></span>
       </div>)}</div>
     </div>}
     {phase==='match'&&<p className="bb-note bb-win">★ {standings[0]?.name} gewinnt mit {standings[0]?.score} Punkten!</p>}

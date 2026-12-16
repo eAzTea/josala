@@ -49,7 +49,7 @@ function Turn({players,game,id,data,act}:GameProps&{data:View}){
           <path d="M52 49L77 70" strokeWidth="15"/><path d="M52 49L77 70" stroke="#ff835b" strokeWidth="6"/>
           <circle cx="35" cy="32" r="28" fill="#88eee1"/><path d="M16 30Q35 8 54 30Q35 56 16 30Z" fill="white"/><circle cx="35" cy="31" r="6"/>
         </svg>
-        <small>Faktencheck · Nr. 0{step+1}</small>
+        <small>Faktencheck {step+1}</small>
         <h3>{prompt}</h3>
       </div>}
       {actor&&<div className="as-actor"><Ghost player={actor} size={drawing?40:76}/><span>{actor.name} {drawing?'zeichnet':'ist dran'}</span></div>}
@@ -66,7 +66,7 @@ function Turn({players,game,id,data,act}:GameProps&{data:View}){
       </div>}
     </div>
     {revealed?<div className="as-results">
-      <strong role="status">{final?winners.length===1?`★ ${winners[0].name} gewinnt!`:winners.length===rank.length?'Gleichstand!':`Geteilter Sieg · ${winners.length} auf Platz 1`:'Punktestand'}</strong>
+      <strong role="status">{final?winners.length===1?`★ ${winners[0].name} gewinnt!`:winners.length===rank.length?'Gleichstand!':'Geteilter Sieg!':'Punktestand'}</strong>
       <div className="as-board">{rank.map(p=><div key={p.id} className={winners.includes(p)?'as-top':''}>
         <Ghost player={p} size={32}/><b>{p.name}</b><span>{scores[p.id]} ★</span>
       </div>)}</div>

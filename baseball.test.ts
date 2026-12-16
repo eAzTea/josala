@@ -1,7 +1,9 @@
-﻿import assert from 'node:assert/strict'
+import assert from 'node:assert/strict'
+import {swipeThrow} from './baseballTouch'
 import {mock} from 'node:test'
 import {baseball,type BaseballState} from './baseball'
 import {baseballSensor,flightMs} from './baseballSensor'
+assert.deepEqual(swipeThrow(-.3,-.4,180),{speed:'fast',curve:-1});assert.deepEqual(swipeThrow(.16,-.3,260),{speed:'normal',curve:1});assert.deepEqual(swipeThrow(0,-.2,500),{speed:'slow',curve:0});assert.equal(swipeThrow(.8,-.01,200),null);assert.equal(swipeThrow(0,.4,200),null)
 function gesture(degrees:number,rate:number,twist=0,acceleration=0){
   const sample=baseballSensor(),flat=[0,0,9.81],still=[0,0,0],g=[9.81*Math.sin(degrees*Math.PI/180),0,9.81*Math.cos(degrees*Math.PI/180)]
   for(let t=0;t<=1300;t+=50)sample(t,flat,still)
@@ -23,7 +25,7 @@ try{const engine=baseball({players,game:'baseball',used:new Set(),previous:0,pub
     send(other,'throw');send(other,'ready');assert.equal(view().armed,false);send(bat,'ready');send(bat,'throw');engine.input(other,{pitch,action:'throw',curve:2,speed});assert.equal(view().ball,null)
     send(other,'throw');send(other,'swing');engine.input(bat,{pitch:pitch-1,action:'swing'});assert.equal(view().pitch,pitch)
     if(pitch===1)send(bat,'swing');else if(pitch%2)mock.timers.tick(flightMs[speed]+220);else{mock.timers.tick(flightMs[speed]);send(bat,'swing')}
-    assert.equal(view().pitch,pitch+1)
+    assert.equal(view().pitch,pitch+1);assert.equal(view().last?.swung,pitch===1||pitch%2===0)
   }
   assert.equal(engine.done(),true);assert.deepEqual(view().runs,{host:3,guest:0});engine.stop()
 }finally{mock.timers.reset()}

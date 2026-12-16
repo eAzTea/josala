@@ -42,7 +42,7 @@ for (const solve of [true,false]) {
   const s = play('spy')
   const spy = ids.find(id => s.view(id).secret!.startsWith('Spion'))!
   const crew = ids.find(id => id !== spy)!
-  const place = s.view(crew).secret!.split(' · ')[1]
+  const place = s.view(crew).secret!.split(': ')[1]
   assert.ok(!JSON.stringify(s.view(spy)).includes(place))
   ids.forEach(id => s.input(id,id === spy ? crew : spy))
   assert.equal(s.view().phase,'guess')
@@ -60,7 +60,7 @@ const trap = m.view(sab).secret!.split(': ')[1]
 assert.equal(ids.filter(id => m.view(id).secret!.includes(trap)).length,1)
 const clues=ids.filter(id=>id!==sab).map(id=>m.view(id).secret!)
 assert.equal(new Set(clues).size,2)
-assert(clues.every(clue=>clue.startsWith('Crew · Deine Beobachtung:')))
+assert(clues.every(clue=>clue.startsWith('Deine Beobachtung:')))
 assert(m.view().options.includes(trap))
 ids.forEach(id => m.input(id,trap))
 assert.equal(m.view().result?.specialWins,true)

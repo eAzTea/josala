@@ -15,9 +15,10 @@ Socket.IO, gleicher Ursprung. Typen in `shared.ts`. Alle Clientbefehle heißen `
 | join | code:`"K7M4PX"` oder sechsstelliger Raumcode, name:`"Mio"`, face:2, color:3 | Ungebunden, Lobby. Host nutzt den einmaligen sechsstelligen Host-Code aus QR/Anzeige; Gäste nutzen danach den sechsstelligen Raumcode. 1–14 UTF-16-Einheiten nach Trimmen, keine Steuer-/Formatzeichen, ohne Beachtung der Großschreibung eindeutig. Gesicht 0–7, Farbe 0–11 ganzzahlig, bei Konflikt erste freie Farbe. Max. 12 Plätze inkl. Offline. |
 | resume | code:string, token:UUID | Ungebunden. Altes Ticket entwerten, alten Socket trennen, neues Ticket und aktuellen Zustand senden. |
 | ready | ready:boolean | Spieler in Lobby. Absoluter Wert, wiederholbar. |
-| start | round:integer | Host, aktuelle Rundennummer, Lobby oder echtes Ergebnis, mindestens zwei, alle online und bereit. Erhöht Runde, nur beim ersten Start Probe. |
+| start | round:integer | Host, aktuelle Rundennummer, Lobby oder Spielende (`finished: true` bzw. `phase: 'result'` ohne Probe). Spielabhängige Spielergrenzen, alle online und bereit. Revanche erhöht die Runde im selben Raum mit demselben Spiel und denselben Spielern; keine erneute Reaction-Rush-Probe. |
 | tap | round:integer | Spieler, aktuelle Runde, erster Eingang zählt; weitere oder geschlossene Fenster ignorieren. |
-| lobby | round:integer | Host, Lobby oder fertiges Spiel. Entfernt Offline-Gäste einschließlich Tickets, öffnet Beitritt. |
+| lobby | round:integer | Host, jede Phase. Stoppt Timer und Partie, verwirft Spielstand und öffnet die Lobby für alle. Beim Abbruch steigt die Rundennummer; Spieler, Bereitschaft und Tickets bleiben erhalten. |
+| removeOffline | round:integer | Nur Host in der Lobby. Entfernt getrennte Gäste und ihre Tickets. |
 | select | game, round:integer | Host in der Lobby; wählt aus 12 Spielen und bestätigt Mindestspielerzahl in der UI. |
 | act | round:integer, value | Aktiver Spieler; wird vom Game-Engine-Adapter validiert, rate-limited und privat projiziert. |
 

@@ -43,3 +43,4 @@
 .mo-controls{background:linear-gradient(135deg,#2e2666f2,#151039f2);backdrop-filter:blur(10px)}
 @media(max-width:560px){.mo-game:before{inset:28px -8px 0}.mo-lanes{gap:10px}.mo-label{font-size:1rem}.mo-controls{padding:8px 10px}.mo-controls button{padding:8px 10px}}
 
+.mo-pad{position:relative;overflow:hidden;display:grid;place-items:center;min-height:90px;touch-action:none;user-select:none;border-radius:12px;border:1px solid #9edcd5;background:linear-gradient(90deg,#232249,#413e70 49.5%,#87daca 50%,#413e70 50.5%,#232249);font-weight:700;cursor:crosshair}.mo-pad i{position:absolute;bottom:7px;width:12px;height:18px;border-radius:5px;background:#adffe4;transform:translateX(-50%)}.mo-pad:focus-visible{outline:3px solid #ffe69c}

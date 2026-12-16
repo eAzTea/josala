@@ -17,6 +17,7 @@ GameCity ist eine browserbasierte Partyspiel-Bühne: Ein großer Bildschirm zeig
 - **Wiederaufnahme:** zufällige, opake Resume-Tokens liegen nur in `sessionStorage`; Token werden bei erfolgreicher Übernahme rotiert bzw. entwertet.
 - **Raumzugang:** Einmaliger sechsstelliger Host-Code aus Buchstaben/Ziffern neben dem Host-QR. Danach genügt der sechsstellige Raumcode bis zum Spielstart.
 - **Host:** Das Host-Handy ist zugleich ein normaler Spieler-Controller und besitzt zusätzliche Steuerflächen.
+- **Spiel beenden:** Auf dem Host-Handy führt „Spiel beenden“ ohne Rückfrage zur Spieleliste. Display und Gäste kehren in dieselbe Lobby zurück. Raumcode, Plätze und Bereitschaft bleiben erhalten; getrennte Gäste kann der Host dort separat entfernen.
 - **Spielablauf:** Nach dem Lobbystart folgt automatisch genau eine Übungsrunde. Erst danach beginnt die echte Wertungsrunde.
 - **Reaction Rush:** Der Server sendet nach zufälliger Verzögerung das autoritative `GO`; gewertet wird die Ankunft der gültigen Eingabe am Server. Frühklicks, Doppelklicks und Eingaben außerhalb der Phase werden serverseitig verworfen.
 - **Rematch:** Der Host startet eine neue Runde im selben Raum mit denselben Spielern, ohne neuen QR- oder Raumwechsel.
@@ -278,7 +279,7 @@ Die aktuelle erste Bibliothek verdrahtet zwölf unabhängige Module über densel
 
 Spieler wählen einen farbigen Geist und können sein Gesicht selbst mit Finger oder Maus zeichnen. Zeichnungen werden kompakt validiert, auf 12.000 Zeichen begrenzt und bei `prefers-reduced-motion` statisch gezeigt. Die Darstellung nutzt Blink-, Schwebe-, Reveal- und Score-Animationen; reduzierte Bewegung bleibt vollständig bedienbar.
 
-Die 12 Spiele nutzen einen einheitlichen Host-Start, `select`, `act`, Spielminimum, serverseitige Auswertung, automatische Auflösung bei Timeout und einen gemeinsamen Revanche-/Lobby-Weg. Die Fragen werden offline ausgeliefert; `import-questions.mjs` kann den Snapshot aus offenen World-Bank-/NASA-Daten regenerieren und validiert Quellen, Grenzen und Duplikate.
+Die 12 Spiele nutzen einen einheitlichen Host-Start, `select`, `act`, Spielminimum, serverseitige Auswertung, automatische Auflösung bei Timeout und einen gemeinsamen Revanche-/Lobby-Weg. Am Spielende startet der Host mit „Nochmal spielen · Revanche“ direkt dieselbe Besetzung oder öffnet mit „Anderes Spiel“ die Spieleliste. Gäste warten im selben Raum. Die Fragen werden offline ausgeliefert; `import-questions.mjs` kann den Snapshot aus offenen World-Bank-/NASA-Daten regenerieren und validiert Quellen, Grenzen und Duplikate.
 
 ## 7. Definition of Done
 
@@ -317,7 +318,7 @@ Nach der Kalibrierung fliegen beide Spielergeister in die Arena. W?hrend des dre
 
 ### Bowling (1–12 Personen)
 
-Alle spielen gleichzeitig zehn Frames. Ziele per Regler oder aktiviere die Neigung über HTTPS. Halte das Handy zur Kalibrierung ruhig und fest, neige es danach leicht zur Seite. Tippe auf **Rollen**. Die goldenen Zonen bringen bei vollem Dreieck einen Strike. Der Regler funktioniert auch ohne Sensorfreigabe. Nur der Zielwert geht an den Server.
+Alle spielen gleichzeitig zehn Frames. Ziele seitlich auf dem Touchpad oder aktiviere die Neigung über HTTPS. Halte das Handy zur Kalibrierung ruhig und fest, neige es danach leicht zur Seite. Wische auf dem Pad nach oben und lass los. Das Wischtempo bestimmt die Rollgeschwindigkeit auf der 3D-Bahn. Die goldenen Zonen bringen bei vollem Dreieck einen Strike. Der gemeinsame Bildschirm zeigt den letzten Wurf. Sensorwerte bleiben auf dem Handy.
 
 Jeder Pin zählt einen Punkt. Ein Strike (X) zählt die nächsten zwei Würfe zusätzlich, ein Spare (/) den nächsten. Der Zwischenstand enthält bereits gespielte Boni. Im zehnten Frame gibt es dafür zwei bzw. einen Zusatzwurf. Höchste Summe gewinnt, maximal 300 Punkte.
 
@@ -325,8 +326,8 @@ Jeder Pin zählt einen Punkt. Ein Strike (X) zählt die nächsten zwei Würfe zu
 
 Alle spielen gleichzeitig auf dem Handy. Nach drei Bahnen gewinnt die höchste Gesamtpunktzahl; Gleichstände teilen den Sieg. Der Host startet die nächste Bahn und kann eine Bahn vorzeitig schließen.
 
-- **Kegelgasse:** Pro Bahn haben alle dieselbe Kegelaufstellung und zwei Würfe. Ein Tipp räumt die gewählte Spur und, falls vorhanden, je einen Kegel auf den beiden Nachbarspuren ab. Jeder gefällte Kegel zählt einen Punkt.
-- **Glühgrün:** Ein Putt pro Bahn. Tippe, wenn die pendelnde Kraftanzeige die Zielkraft erreicht. Genau getroffen gibt es zehn Punkte; je zwei Einheiten Abweichung (aufgerundet) kosten einen Punkt, bis auf null.
+- **Kegelgasse:** Pro Bahn haben alle dieselbe Kegelaufstellung und zwei Würfe. Ein Wisch räumt die gewählte Spur und, falls vorhanden, je einen Kegel auf den beiden Nachbarspuren ab. Jeder gefällte Kegel zählt einen Punkt.
+- **Glühgrün:** Ein Putt pro Bahn. Wische von unten nach oben: Die Zuglänge bestimmt die Puttkraft. Genau getroffen gibt es zehn Punkte; je zwei Einheiten Abweichung (aufgerundet) kosten einen Punkt, bis auf null.
 
 ### Baseball: Flutlicht-Duell
 Zwei Handys sind Wurf- und Schlagcontroller. Bewegung über HTTPS freigeben, das Handy flach ablegen, dann mit einem lockeren Probeschwung kalibrieren. Das Gerät festhalten, nicht loslassen. Vor dem Wurf seitlich neigen oder beim Wurf drehen: ab 20 Grad entsteht eine Links- oder Rechtskurve. Das gemessene Schwungtempo unterscheidet langsamen Ball, Standardball und Fastball. Die Schlagperson schwingt beim Eintreffen am Zielring; ein Treffer zählt einen Run. Nach jedem Wurf wechseln die Rollen, nach sechs Würfen endet das Duell. Touch ersetzt beide Gesten ohne Sensorfreigabe. Bei reduzierter Bewegung ersetzt „Jetzt schlagen!“ die Ballanimation.
@@ -346,4 +347,10 @@ Beide wählen auf ihrem Handy geheim Sonne, Mond oder Stern. Sonne gewinnt gegen
 Zwei Handys steuern je einen Schläger per Touch oder kalibriertem Schwung. Sobald die Halle den Schlag anzeigt, spielt ein früher Treffer einen schnellen Smash, ein später Treffer einen hohen Clear. Pro Anflug zählt nur der erste Versuch. Ein verpasster Rückschlag gibt dem Gegenüber einen Punkt; bei fünf Punkten endet das Duell.
 Die Federflug-Halle hat ein eigenes Hallenfeld mit Dachträgern und Netz. Countdown, Schlaganzeige und Siegerehrung bleiben auch bei reduzierter Bewegung lesbar.
 
-**Bewegungswurf in Korbnacht:** Optional auf einem HTTPS-Handy „Bewegungswurf aktivieren“, flach kalibrieren und einen kurzen Probeimpuls machen. Im Zielfenster das Handgelenk kurz kippen, das Handy dabei festhalten und nie loslassen. Der Wurfknopf bleibt ohne Freigabe oder bei fehlendem Gyroskop verfügbar. Auf dem TV erscheint der zuletzt gemeldete Wurf, auf dem Handy der eigene. Bei reduzierter Bewegung bleiben Wurfbahn und Ergebnis statisch sichtbar.
+**Bewegungswurf in Korbnacht:** Optional auf einem HTTPS-Handy „Bewegungswurf aktivieren“, flach kalibrieren und einen kurzen Probeimpuls machen. Im Zielfenster das Handgelenk kurz kippen, das Handy dabei festhalten und nie loslassen. Der Wurfknopf bleibt ohne Freigabe oder bei fehlendem Gyroskop verfügbar. Auf dem TV fliegt der zuletzt geworfene Ball durch den 3D-Platz. Auf dem Handy zeigt das Wischpad Richtung und Kraft an: Von unten eine halbe Pad-Höhe gerade nach oben wischen und loslassen. Für einen Treffer müssen Richtung und Kraft im Zielfenster liegen. Bei reduzierter Bewegung bleiben Wurfbahn und Ergebnis statisch sichtbar.
+
+### Sportarenen und Handy-Steuerung
+
+Die zwölf eigenständigen Sport- und Bewegungsspiele zeigen ihre Spielfelder in WebGL. Die Sportcover sind lokale Aufnahmen der Spielszenen. Der gemeinsame Abendhimmel übernimmt die Farben und beleuchteten Fenster der GameCity-Skyline; die Wisp-Spieler in den Netzarenen tragen ihre Lobbyfarben.
+
+Bei Tischtennis, Tennis, Badminton und Volleyball startet weder der Countdown noch der Punktestand einen Aufschlag. Der aufschlagende Spieler wischt auf dem Controller oder bewegt das kalibrierte Handy; erst dann fliegt der Ball zur Gegenseite. Eine seitliche Wischbewegung bestimmt das Ziel. Nach dem Punkt wartet das Spiel wieder auf einen manuellen Aufschlag. Mit Tastatur ist das aktive Feld ebenfalls bedienbar. Kegelgasse und Glühgrün unterstützen Aufwärtswischen und eine alternative Eingabe ohne Geste.

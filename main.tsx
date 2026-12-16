@@ -28,18 +28,19 @@ import BaseballView from './BaseballView'
 import SwordView from './SwordView'
 const views={sword:SwordView,baseball:BaseballView,basketball:BasketballView,bowling:BowlingView,pins:LaneView,putt:LaneView,pingpong:Sport,badminton:Sport,tennis:Sport,volley:Sport,estimate:Estimate,balance:Motion,duel:Motion,spy:Social,saboteur:Social,rather:Social,undercover:Social,higher:Arcade,fake:Arcade,draw:Arcade,random:Arcade,build:Build,island:Island}
 const islandCoverFallback=({currentTarget}: {currentTarget: HTMLImageElement})=>{ if(currentTarget.getAttribute('src')!=='/covers/island.svg') currentTarget.src='/covers/island.svg' }
-const cover=(game:GameId)=>game==='baseball'?'/covers/baseball.svg':game==='basketball'||game==='sword'||game==='bowling'||game==='pins'||game==='putt'||game==='pingpong'||game==='badminton'||game==='tennis'||game==='volley'?`/covers/${game}.svg`:`/covers/${game}.webp`
+const sportCovers=new Set<GameId>(['tennis','volley','pingpong','badminton','baseball','basketball','bowling','sword','pins','putt','balance','duel'])
+const cover=(game:GameId)=>`/covers/${game}${sportCovers.has(game)?'-court':''}.webp`
 const rules:Record<GameId,string>={
   sword:'Zwei virtuelle Klingen, drei Runen: Wählt gleichzeitig und geheim. Wer nach fünf Runden mehr Punkte hat, gewinnt.',
   baseball:'Neige das Handy für Kurven und wirf locker oder schnell. Schwinge am Zielring für einen Homerun. Nach sechs Würfen gewinnt die höhere Run-Zahl.',
-  basketball:'Fünf Würfe. Tippe oder kippe nach der Kalibrierung kurz das Handgelenk, wenn der Zeiger in der Korbzone steht. Handy festhalten! Der Zweier hat die breitere Zone, der Dreier bringt mehr Punkte.',
-  bowling:'Zehn Frames auf deiner eigenen Bahn. Ziele per Regler oder sanfter Neigung und tippe auf Rollen. Ein Strike zählt die nächsten zwei Würfe extra, ein Spare den nächsten.',
+  basketball:'Fünf Würfe. Wische nach oben: Richtung und Länge steuern den Wurf. Alternativ per kalibriertem Handgelenk oder Knopf. Handy festhalten! Der Zweier hat die breitere Zone, der Dreier bringt mehr Punkte.',
+  bowling:'Zehn Frames auf deiner 3D-Bahn. Ziele seitlich auf dem Touchpad oder neige das Handy leicht. Wische zum Rollen nach oben. Ein Strike zählt die nächsten zwei Würfe extra, ein Spare den nächsten.',
   pins:'Zwei Würfe auf fünf Spuren. Jeder gefällte Kegel zählt. Wer nach drei Bahnen vorne liegt, gewinnt.',
-  putt:'Stoppe die Kraftanzeige an der Zielmarke. Drei Putts, je bis zu zehn Punkte. Die höchste Summe gewinnt.',
-  badminton:'Trefft den Federball in der Luft: früh im Trefferfenster für einen schnellen Smash, später für einen hohen Clear. Wer zuerst 5 Punkte hat, gewinnt.',
-  pingpong:'Zu zweit: Nach dem Aufsprung tippen oder schwingen. Ein Versuch pro Ball. Kurzsatz bis 7 mit zwei Punkten Vorsprung.',
-  tennis:'Zu zweit: nach dem Aufsprung zurückschlagen. Wer zuerst 5 Punkte hat, gewinnt.',
-  volley:'Zu zweit: Ball annehmen, dann schmettern. Wer zuerst 5 Punkte hat, gewinnt.',
+  putt:'Wische aufwärts: Die Zuglänge bestimmt die Puttkraft. Drei Putts, je bis zu zehn Punkte. Die höchste Summe gewinnt.',
+  badminton:'Trefft den Federball in der Luft: früh im Trefferfenster für einen schnellen Smash, später für einen hohen Clear.',
+  pingpong:'Selbst aufschlagen, nach dem Aufsprung zurückwischen oder schwingen.',
+  tennis:'Zu zweit: nach dem Aufsprung zurückschlagen.',
+  volley:'Zu zweit: Ball annehmen, dann schmettern.',
   island:'Erklimmt zu viert den Vulkan! Gewinnt Minispiele, würfelt und erreicht Feld 50. Freie Plätze übernehmen Insel-Bots.',
   reaction:'Erst bei „LOS!“ tippen. HALT ist eine Finte. Zu früh? Fehlstart!',estimate:'Schreib deine Schätzung mit dem Finger. Wer am nächsten dran ist, zieht vor. Achtung, Spezialfelder!',
   draw:'Einer zeichnet, alle anderen raten. Ein Punkt pro Treffer, der Zeichner punktet beim ersten Treffer mit.',random:'Stelle deinen geheimen Begriff nach der Vorgabe dar. Wer ihn errät, punktet; du ebenfalls beim ersten Treffer.',
@@ -124,8 +125,12 @@ function App(){
     lastPulse.current=now
   },[state,id,online,buzz])
   const [error,warn]=useState('')
+  const games=useRef<HTMLElement>(null)
   const [joining,join]=useState(!!room)
-  useEffect(()=>{window.scrollTo(0,0)},[state?.phase,state?.round,joining])
+  useEffect(()=>{
+    if(state?.phase==='lobby'&&games.current) games.current.focus()
+    else window.scrollTo(0,0)
+  },[state?.phase,state?.round,state?.finished,joining,id])
   useEffect(()=>{
     let role=''
     const present=()=>{if(role==='host' && !document.hidden) send({type:'present'})}
@@ -166,6 +171,7 @@ function App(){
     const {players,phase,round,count,hits,hostKey,code,practice}=state
     const me=players.find(p=>p.id===id),host=id==='host', lobby=phase==='lobby', result=phase==='result'
     const {game,finished,data}=state
+    const gameOver=finished||(result&&!practice)
     const tooMany=players.length>maxPlayers(game)
     const ready=!tooMany&&players.length>=MIN_PLAYERS[game]&&players.every(p=>p.online&&p.ready)
     const View=game==='reaction'?null:views[game]
@@ -175,33 +181,39 @@ function App(){
     const list=result?[...players].sort((a,b)=>time(a.id)-time(b.id)):players
     const signal=phase==='go'?'LOS!':phase==='wait'?(state.feint?'HALT!':'Warten…'):count
     const title=hostKey?'Host verbinden':practice?'Proberunde':GAME_NAMES[game]
-    const phaseLabel=lobby?'Lobby':result?'Ergebnis':practice?'Proberunde':'Im Spiel'
+    const phaseLabel=lobby?'Lobby':gameOver||result?'Ergebnis':practice?'Proberunde':'Im Spiel'
     const winners=list.filter(p=>time(p.id)<Infinity&&time(p.id)===time(list[0].id))
-    return <section className={me?'panel':'panel tv'} data-game={game} data-phase={phase}>{me&&<PlayerEdge color={me.color}/>}<small className="gc-actor">{me?<><Ghost player={me} size={38}/><span className="gc-actor__name">{me.name}</span>{host&&<span className="gc-actor__role">Host</span>}</>:<><span className="gc-brand" translate="no">GameCity</span><span className="gc-phase">{phaseLabel}</span></>}</small>
+    return <section className={me?'panel':'panel tv'} data-game={game} data-phase={gameOver?'result':phase}>{me&&<PlayerEdge color={me.color}/>}<small className="gc-actor">{me?<><Ghost player={me} size={38}/><span className="gc-actor__name">{me.name}</span>{host&&<span className="gc-actor__role">Host</span>}</>:<><span className="gc-brand" translate="no">GameCity</span><span className="gc-phase">{phaseLabel}</span></>}</small>
       <h2 className="gc-title" aria-live="polite" key={title}>{!hostKey&&<img src={cover(game)} onError={game==='island'?islandCoverFallback:undefined} width="480" height="240" alt=""/>}{title}</h2>
+      {gameOver&&(host?<div role="group" aria-label="Nach der Partie">
+        <button disabled={!ready} onClick={()=>send({type:'start',round})}>Nochmal spielen</button>
+        <button className="alt" onClick={()=>send({type:'lobby',round})}>Anderes Spiel</button>
+        {!ready&&<p role="status">Für die Revanche müssen alle Spieler verbunden und bereit sein.</p>}
+      </div>:<p role="status">Warte auf den Host: Revanche oder anderes Spiel.</p>)}
       {game==='island'&&me&&<IslandMotion/>}
       {playing&&View&&<View key={round} {...{players,game,id,data,round}} act={value=>send({type:'act',round,value})}/>}
       {lobby&&!me&&<div className="invite"><a href={url} target="_blank" rel="noopener" aria-label="Controller öffnen"><QRCodeSVG value={url} size={184} marginSize={4}/></a><div><span className="invite__label">{hostKey?'Einmaliger Host-Code':'Raumcode'}</span><code className="invite__code">{hostKey??code}</code>
       <p>QR-Code scannen oder „Mit Code beitreten“ wählen.</p></div></div>}
-      {lobby&&!hostKey&&<><p key={game}>{rules[game]}<br/>{players.length} von {maxPlayers(game)} dabei, mindestens {MIN_PLAYERS[game]}</p>
-        {host&&<nav aria-label="Spiel wählen" className="gc-games">{(Object.keys(GAME_NAMES) as GameId[]).map(g=><button key={g} aria-pressed={g===game} onClick={()=>send({type:'select',game:g,round})}>
+      {lobby&&!hostKey&&<><p key={game}>{rules[game]}</p>
+        {host&&<nav ref={games} tabIndex={-1} aria-label="Spieleliste" className="gc-games">{(Object.keys(GAME_NAMES) as GameId[]).map(g=><button key={g} aria-pressed={g===game} onClick={()=>send({type:'select',game:g,round})}>
           <img width="480" height="240" loading="lazy" decoding="async" alt="" src={cover(g)} onError={g==='island'?islandCoverFallback:undefined}/><b>{GAME_NAMES[g]}</b><small>ab {MIN_PLAYERS[g]}</small>
         </button>)}</nav>}</>}
       {!playing&&!lobby&&!result&&<div aria-live="assertive" className="action">
         <div className="gc-lights" aria-hidden>{[3,2,1].map(n=><i key={n} className={phase==='go'?'green':phase==='wait'||count<=n?'red':''}/>)}</div>
         {me?<button className={'pad '+phase} disabled={id in hits} onPointerDown={e=>{if(e.isPrimary&&e.button===0)send({type:'tap',round})}} onClick={e=>{if(e.detail===0)send({type:'tap',round})}}>{id in hits?hits[id]<0?'Zu früh!':'✓ Erfasst':signal}</button>:<strong className={phase} key={String(signal)}>{signal}</strong>}
         <p>Nur bei „LOS!“ tippen</p></div>}
-      {result&&<p className="gc-podium" role="status">{practice?'Jetzt zählt’s!':winners.length?<>★ {winners.map(p=>p.name).join(' & ')} · {time(winners[0].id)} ms</>:'Keine gültige Zeit'}</p>}
+      {result&&<p className="gc-podium" role="status">{practice?'Jetzt zählt’s!':winners.length?<>★ {winners.map(p=>p.name).join(' & ')}</>:'Keine gültige Zeit'}</p>}
       {(result||lobby)&&<div className="roster" key={phase}>{list.length?list.map((p,i)=><div className="player" key={p.id} style={{borderColor:colors[p.color],animationDelay:result?`${i*45}ms`:'0ms'}}>
         <Ghost player={p} size={44}/><b>{result&&time(p.id)<Infinity?`${list.findIndex(x=>time(x.id)===time(p.id))+1}. `:''}{p.name}</b>
         <span>{result?(hits[p.id]===-1?'Fehlstart':p.id in hits?hits[p.id]+' ms':'Zeit um'):!p.online?'Offline':p.ready?'✓ Bereit':'Wartet'}</span></div>):<p className="roster__empty">Noch niemand beigetreten.</p>}</div>}
-      {me&&lobby&&<button className={me.ready?'alt':''} onClick={()=>send({type:'ready',ready:!me.ready})}>{me.ready?'Bereit ✓ · Ändern':'Ich bin bereit'}</button>}
-      {host&&(lobby||finished||(result&&!practice))&&<button disabled={!ready} onClick={()=>send({type:'start',round})}>{tooMany?`Zu viele Spieler (max. ${maxPlayers(game)})`:!ready?'Warte auf Mitspieler…':lobby?'Spiel starten':'Revanche ↻'}</button>}
-      {host&&(!lobby||players.some(p=>!p.online))&&<button className="alt" onClick={()=>{if(lobby||finished||(result&&!practice)||confirm('Partie für alle beenden?'))send({type:'lobby',round})}}>{lobby?'Offline-Spieler entfernen':finished||result?'Spiel wechseln':'Partie verlassen'}</button>}
-      {me&&!host&&((lobby&&me.ready)||finished||(result&&!practice))&&<p>Warte auf den Host…</p>}
+      {me&&lobby&&<button className={me.ready?'alt':''} onClick={()=>send({type:'ready',ready:!me.ready})}>{me.ready?'Bereitschaft zurücknehmen':'Ich bin bereit'}</button>}
+      {host&&lobby&&<button disabled={!ready} onClick={()=>send({type:'start',round})}>{tooMany?`Zu viele Spieler (max. ${maxPlayers(game)})`:!ready?'Warte auf Mitspieler…':'Spiel starten'}</button>}
+      {host&&lobby&&players.some(p=>!p.online)&&<button className="alt" onClick={()=>send({type:'removeOffline',round})}>Offline-Spieler entfernen</button>}
+      {me&&!host&&lobby&&me.ready&&<p>Warte auf den Host…</p>}
     </section>
   }
   return <><City/><main inert={!online}>{screen()}</main>
+    {id==='host'&&state&&<button className="gc-game-exit" disabled={!online} onClick={()=>state.phase==='lobby'?games.current?.focus():send({type:'lobby',round:state.round})}>{state.phase==='lobby'?'Zur Spieleliste':'Spiel beenden'}</button>}
     <button ref={gear} className="gc-gear" aria-label="Einstellungen" aria-expanded={settings} aria-controls="gc-settings" onClick={()=>keep(v=>!v)}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
     </button>

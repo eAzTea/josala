@@ -39,9 +39,9 @@ try {
   assert.equal(restored.players.length,2)
   assert.equal(restored.hostKey,undefined)
   assert.notEqual(restored.players[0].color,restored.players[1].color)
-  function wait(check:(state:State)=>boolean){return new Promise<State>(resolve=>{
-    function listen(state:State){if(check(state)){tv.off('state',listen);resolve(state)}}
-    tv.on('state',listen)
+  function wait(check:(state:State)=>boolean,client=tv){return new Promise<State>(resolve=>{
+    function listen(state:State){if(check(state)){client.off('state',listen);resolve(state)}}
+    client.on('state',listen)
   })}
   const ready=wait(x=>x.players.every(p=>p.ready))
   for(const client of [host,back])client.emit('command',{type:'ready',ready:true})
@@ -63,16 +63,31 @@ try {
   assert.equal(result.hits.host,-1)
   assert(result.hits[ticket.id]>=0)
   host.emit('command',{type:'start',round:2})
-  assert.equal((await wait(x=>x.round===3)).practice,false)
+  const rematch=await wait(x=>x.round===3)
+  assert.equal(rematch.phase,'countdown');assert.equal(rematch.practice,false)
+  assert.equal(rematch.game,result.game);assert.equal(rematch.code,result.code)
+  assert.deepEqual(rematch.players,result.players);assert.deepEqual(rematch.hits,{})
+  const selection=Promise.all([tv,host,back].map(c=>wait(x=>x.phase==='lobby',c)))
   host.emit('command',{type:'lobby',round:3})
-  await wait(x=>x.phase==='lobby')
-  host.emit('command',{type:'select',round:3,game:'island'})
+  const snapshots=await selection
+  const [lobby]=snapshots
+  for(const x of snapshots){
+    assert.equal(x.code,s.code);assert.deepEqual(x.players,result.players)
+    assert.equal(x.count,0);assert.deepEqual(x.hits,{});assert.equal(x.practice,false)
+  }
+  host.emit('command',{type:'start',round:3});await once(host,'problem')
+  host.emit('command',{type:'select',round:lobby.round,game:'island'})
   await wait(x=>x.game==='island')
-  const islandState=wait(x=>x.phase==='playing'&&x.game==='island')
-  host.emit('command',{type:'start',round:3})
-  assert((await islandState).data)
-  host.emit('command',{type:'lobby',round:4})
-  await wait(x=>x.phase==='lobby')
+  host.emit('command',{type:'start',round:lobby.round})
+  const island=await wait(x=>x.phase==='playing'&&x.game==='island')
+  assert(island.data)
+  back.disconnect();await wait(x=>x.players.some(p=>!p.online))
+  host.emit('command',{type:'lobby',round:island.round})
+  const ended=await wait(x=>x.phase==='lobby')
+  assert.equal(ended.data,undefined);assert.equal(ended.finished,undefined)
+  assert(ended.players.some(p=>p.id===ticket.id&&!p.online))
+  host.emit('command',{type:'removeOffline',round:ended.round})
+  await wait(x=>x.players.length===1)
   // Compress only the room lease; Socket.IO and game timers keep real time.
   const fastLease=mock.method(globalThis,'setTimeout',new Proxy(setTimeout,{
     apply(fn,that,args){if(args[1]===120_000)args[1]=900;return Reflect.apply(fn,that,args)}

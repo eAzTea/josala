@@ -32,7 +32,7 @@ function Secret({text, title}: {text:string; title:string}) {
   }, [open])
   return <button className="sc-card" aria-expanded={open} onClick={() => show(!open)} onBlur={() => show(false)}
     onKeyDown={e => {if (e.key === 'Escape') show(false)}}>
-    <small>{open ? 'Antippen zum Verbergen' : `${title} · Nur für dich`}</small>
+    <small>{open ? 'Antippen zum Verbergen' : title}</small>
     <b key={String(open)}>{open ? text : 'Karte aufdecken'}</b>
   </button>
 }
@@ -113,8 +113,8 @@ export default function Social({players, game, id, data, act}: GameProps) {
       <div className="sc-reveal" role="status">
         <strong>{winner}</strong>
         {result.matched&&<p>Fremden Tipp erraten: {result.matched.map(key=>person(key)?.name).join(', ')||'niemand'}</p>}
-        {result.special && <><div className="sc-first">{tile(result.special)} · {role} · {verdict}</div>
-          {spy ? `Ort: ${result.answer}` : sabotage ? `Falle: ${result.answer} · ${result.explanation}` : `Crew: ${result.answer} · Undercover: ${result.other}`}</>}
+        {result.special && <><div className="sc-first">{role}: {tile(result.special)}<br/>{verdict}</div>
+          {spy ? `Ort: ${result.answer}` : sabotage ? <>Falle: {result.answer}<br/>{result.explanation}</> : <>Crew: {result.answer}<br/>Undercover: {result.other}</>}</>}
       </div>
       <div className="sc-grid">{options.map((o,i) => <div key={o} className={top.includes(o) ? 'sc-top' : ''}>
         <i style={{width:`${100 * result.counts[i] / (cast || 1)}%`}}/>{tile(o,i)}<strong>{top.includes(o) && '★ '}{result.counts[i]}</strong>

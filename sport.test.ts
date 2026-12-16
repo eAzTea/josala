@@ -12,11 +12,15 @@ assert.equal(sample(8000,g,[95,0,0]).hit,false)
 sample(8050,g,r);sample(8350,g,r);assert.equal(sample(8400,g,[95,0,0]).hit,true)
 const players=['a','b'].map(id=>({id,name:id,online:true,ready:true,face:0,color:0}))
 mock.timers.enable({apis:['Date','setInterval']})
-try{for(const game of ['tennis','volley','badminton','pingpong'] as const){const e=sport({players,game,previous:0,used:new Set(),publish(){}}),s=e.view('display') as SportState
-  e.input('a','ready');e.input('a','ready');assert.equal(s.phase,'setup');e.input('b','ready');assert.equal(s.phase,'intro');e.input('a',s.turn);assert.equal(s.stroke,null);mock.timers.tick(3000);mock.timers.tick(game==='pingpong'?1210:1510)
-  e.input('b',s.turn);assert.equal(s.rally,0);const old=s.turn;e.input('a',old);assert.deepEqual(s.stroke,{side:0,turn:old,move:game==='volley'?'dig':'swing',hit:true});assert.equal(s.rally,1);if(game==='pingpong')assert.equal(s.side,1);e.input('a',old);assert.equal(s.rally,1)
-  if(game==='pingpong'){assert.equal(s.phase,'flight');assert.equal(s.duration,1425);assert.equal(s.side,1);mock.timers.tick(205)}
-  if(game==='volley'){assert.equal(s.phase,'set');mock.timers.tick(1000);e.input('a',s.turn);assert.equal((s.stroke as SportState['stroke'])?.move,'smash');assert.equal(s.rally,2);assert.equal(s.side,1)}
-  if(game==='badminton'){assert.equal(s.duration,1900);mock.timers.tick(1150);e.input('b',s.turn);assert.equal((s.stroke as SportState['stroke'])?.move,'smash');assert.equal(s.duration,1100);assert.equal(s.side,0)}
-  for(let i=0;i<40&&!e.done();i++){mock.timers.tick(2100);if(!e.done())mock.timers.tick(1450)}assert.equal(e.done(),true);assert.equal(game==='pingpong'?Math.max(...s.scores)>=7:Math.max(...s.scores)===5,true);if(game==='pingpong')assert(Math.abs(s.scores[0]-s.scores[1])>=2)
+try{for(const game of ['tennis','volley','badminton','pingpong'] as const){
+  const e=sport({players,game,previous:0,used:new Set(),publish(){}}),s=e.view('display') as SportState
+  const play=(id:string,aim=.5,turn=s.turn)=>e.input(id,{turn,aim})
+  e.input('a','ready');e.input('a','ready');assert.equal(s.phase,'setup');e.input('b','ready');mock.timers.tick(3100)
+  assert.equal(s.phase,'serve');mock.timers.tick(30000);assert.deepEqual(s.scores,[0,0]);assert.equal(s.phase,'serve')
+  play('b');play('a',NaN);assert.equal(s.phase,'serve');const serve=s.turn;play('a');assert.equal(s.phase,'flight');assert.equal(s.side,1);assert.equal(s.aim,.5)
+  play('b',0,serve);mock.timers.tick(s.duration*.8);play('b',-.8);assert.equal(s.rally,1);assert.equal(s.aim,-.8);assert.equal(s.origin,.5)
+  if(game==='volley'){assert.equal(s.phase,'set');mock.timers.tick(1000);play('b');assert.equal(s.stroke?.move,'smash')}
+  assert.equal(s.side,0);mock.timers.tick(3000);assert.equal(s.phase,'point');mock.timers.tick(1500);assert.equal(s.phase,'serve');const points=[...s.scores];mock.timers.tick(30000);assert.deepEqual(s.scores,points)
+  for(let n=0;n<30&&!e.done();n++){const server=s.side;play(players[server].id);if(s.side===1){mock.timers.tick(s.duration*.8);play('b');if(s.phase==='set'){mock.timers.tick(1000);play('b')}}mock.timers.tick(3000);if(!e.done())mock.timers.tick(1500)}
+  assert(e.done());assert.equal(s.scores[1],game==='pingpong'?7:5);e.stop()
 }}finally{mock.timers.reset()}
